@@ -82,7 +82,7 @@ Takeaways: 30% masked SSL on real light curves is the main gain (OOF ROC-AUC 0.8
 0.851). XGBoost ≈ linear head. The deep hybrid ties a strong 28-feature tabular XGBoost within the small-N
 uncertainties. Full analysis (early-epoch, Track B, OOD, host-z, sim→real, caveats): `docs/PROJECT_REPORT_GUIDE.md`.
 
-## 5. Notebooks: student assignments + executed answer key (start here!)
+## 5. Notebooks to be done:
 
 The curriculum has **two tiers**, generated from one spec (`scripts/curriculum/nb0*.py`) so they stay aligned 1-to-1
 (same sections, exercise numbers, function/class signatures and autograder cells):
@@ -107,7 +107,7 @@ Students should attempt each exercise before opening `notebooks/solutions/`.
 .venv/bin/jupyter lab notebooks/                                   # work through the assignments
 .venv/bin/python scripts/build_curriculum_notebooks.py             # regenerate both tiers from scripts/curriculum/
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace \
-    --ExecutePreprocessor.timeout=1200 notebooks/solutions/*.ipynb  # re-execute the answer key (~2.5 min on GPU)
+    --ExecutePreprocessor.timeout=1200 notebooks/solutions/*.ipynb
 .venv/bin/pytest -q tests/test_notebooks_structure.py              # structure checks for both tiers
 ```
 
