@@ -124,6 +124,10 @@ def build_sim_sample(raw_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
             })
             for c in summ.columns:
                 df[c] = summ[c].to_numpy()
+            host = C.read_host_photometry(hp)  # same HEAD row order; photometric host imaging only
+            assert (host["snid"].to_numpy() == df["snid"].to_numpy()).all()
+            for c in C.HOST_PHOT_CATALOG_COLUMNS:
+                df[c] = host[c].to_numpy()
             df["field_tier"] = np.where(df["field"].isin(C.DEEP_FIELDS), "deep", "shallow")
             cats.append(df)
             lc = _clean_lightcurves(parsed.epochs)
@@ -187,6 +191,10 @@ def build_dataset(
     cat = C.build_catalog(head, lc_summary, main_clf=main_clf, tag_clf=tag_clf, moller=moller,
                           hd_vincenzi=hd_v24, hd_dovekie=hd_dov, threshold=threshold,
                           allow_unknown_as_ambiguous=not strict_sntype_audit)
+
+    # Photometric host imaging (phot_all regime). Attached *before* the split so the split RNG,
+    # strata and assignments are unchanged (they depend only on label / is_spec_non_ia / field_tier).
+    cat = C.attach_host_photometry(cat, C.read_host_photometry(raw_dir / "main/DES-SN5YR_DES_HEAD.FITS.gz"))
 
     res = make_splits(cat, seed=seed)
     cat["split"] = res.split.to_numpy()

@@ -658,7 +658,7 @@ All four notebooks are designed for collaborative learning with teammates **Audr
 
 ## 7. Verification & Testing Contract (`tests/`)
 
-All unit and integration tests (`64/64` passing) run offline via `pytest` in <30 seconds on CPU using realistic synthetic SNANA FITS files and light curves built in `tests/conftest.py` (with an optional `@pytest.mark.integration` marker for tests that validate real downloaded files in `data/processed/` when present).
+All `245` tests (`.venv/bin/pytest -q`, ~100 s; 0 skipped) run via `pytest` on CPU. The core tests use realistic synthetic SNANA FITS files and light curves built in `tests/conftest.py` (with an optional `@pytest.mark.integration` marker for tests that validate real downloaded files in `data/processed/` when present).
 
 ### 7.1 `tests/test_data_pipeline.py`
 - **`test_snana_ptrobs_slicing_and_sentinel_guard`:** Builds synthetic `HEAD`/`PHOT` FITS tables with `MJD == -777.0` sentinel rows between light curves; verifies exact 1-based inclusive slicing `phot[min-1:max]`, asserts `len == NOBS`, and asserts sentinel leakage raises immediately.
@@ -695,5 +695,142 @@ All unit and integration tests (`64/64` passing) run offline via `pytest` in <30
 | 3. SuperNNova (M1–M3 + ablations + Track B + sim→real) | `scripts/train_supernnova.py` | ~15–20 min | ~45–60 min | `artifacts/supernnova/{models,histories}/`, `artifacts/predictions/snn_*.parquet` |
 | 4. Transformer 30% SSL (60 epochs) | `scripts/pretrain_transformer.py` | **5.6 min** (880 MB VRAM) | ~40–60 min (use saved ckpt bridge in NB03) | `artifacts/transformer_ssl/{pretrained_encoder.pt,history.json,recon_error.parquet}` |
 | 5. OOF Fine-Tune + XGBoost (M4–M7 + controls + Track B) | `scripts/train_transformer_xgb.py` | ~15 min | ~40–50 min | `artifacts/transformer_xgb/{models/,oof_latents.npz,latent_alignment.json}`, `artifacts/predictions/{tfx,tab}_*.parquet` |
-| 6. Full Benchmarks, Early-Epoch & Plots | `scripts/run_benchmarks.py` | ~2–4 min | ~5–10 min | `artifacts/benchmarks/{summary.csv,summary_all.csv,early_epoch.csv,metrics.json,figures/}` |
+| 5b. Rounds 1–4 strict-CV pipelines (M8–M11) | `scripts/run_round{1..4}.py` + `scripts/register_round_models.py` | hours per round (features cached; tabular CPU ∥ neural GPU) | not recommended | `artifacts/iterations/round_N.json`, `artifacts/predictions/roundN_*.parquet`, `r{3,4}_*.parquet` |
+| 6. Full Benchmarks, Early-Epoch & Plots | `scripts/run_benchmarks.py` | **8.9 min** (42 registered models, 1000-resample CIs) | ~15–20 min | `artifacts/benchmarks/{summary.csv,summary_all.csv,early_epoch.csv,metrics.json,figures/}` |
 | 7. Curriculum Generation & Answer-Key Execution | `scripts/build_curriculum_notebooks.py` + `nbconvert --execute` | ~2.5 min | ~8–12 min | `notebooks/01..04.ipynb`, `notebooks/solutions/01..04_*_solution.ipynb` |
+
+---
+
+## 9. Rounds 1–4: Strict Fold-Decoupled CV, Physics/GP Features & the GP-Grid Neural Family (M8–M11)
+
+After the 7-model benchmark, four iterative rounds (`scripts/run_round1.py` … `run_round4.py`) explored how far
+Track A could be pushed without touching the split contract. The Train/Val/Test assignment never changed: the
+`data/processed/splits.json` SHA-256 `6f3149bd…f9d7` is asserted before and after every run. The per-round
+results are in `docs/ITERATION_LOG.md` and `artifacts/iterations/round_{1..4}.json`. The benchmark copies are
+registered by `scripts/register_round_models.py`.
+
+### 9.1 Three feature regimes & strict column guards (`data/dataset.py::validate_feature_columns`)
+
+| regime | allowed context | rejected (raises `FeatureLeakageError`) |
+|---|---|---|
+| `lc_only` (= `phot_only`) | light curve only | every host column, `mwebv*`, redshifts, footprint/`field*`, DES probabilities, labels/`sntype`, SALT fits, `in_des_hd_*` |
+| `phot_all` | + photometric host imaging | spec-z / photo-z, SED fits (`logmass`, `logsfr`, `logssfr`), `hostgal_color*`, host IDs/astrometry, `mwebv*` |
+| `des_matched` (= `phot_plus_hostz`) | + exactly `hostgal_specz`, `hostgal_specz_err`, `hostz_missing`, `mwebv` and the derived `abs_mag_*`, `rest_*`, `mw_corr_*` | everything else above; derived prefixes are rejected in the other two regimes |
+
+Every assembled feature matrix and every neural context block is passed through `validate_feature_columns` before
+any fit. **`HOST_CLEAN`** (`features/round4_views.py`) is the 21-column scale/distance-invariant host context used by
+the neural models: hostless/nuclear flags, DLR and SN–host separations (raw and `log1p`), host colours (`g−r`, `r−i`,
+`i−z`, `g−i`, `g−z`), SN–host contrasts `Δm_host,{g,r,i,z,peak}`, surface-brightness colours and missing flags.
+It contains no apparent host magnitudes or surface brightnesses, which are survey-depth shortcuts.
+`DESM_CTX_CLEAN = HOST_CLEAN + DESM_SIM_COMPATIBLE + COSMO_NAMES` has 39 raw columns, which become 78-d after the
+quantile→normal + missing-flag `SimContextScaler` / `RealContextScaler`.
+
+### 9.2 Per-object feature caches (all strictly per-light-curve, computed identically for real and sims)
+
+* **`physics-r2.0`** (`features/physics_features.py`, 189 `lc_only` columns; the Round 1 release had 171) plus 35 host
+  columns (`phot_all`). The core is a **2-D Matérn-3/2 GP** in `(t, λ_eff)` with `λ_eff(g,r,i,z) = 4720/6415/7835/9260 Å`,
+  `ℓ_λ = 4000 Å` and `ℓ_t ∈ {15, 30, 60} d` × 2 amplitudes, chosen per object by exact marginal likelihood on
+  `flux / s_peak`. It yields per-band peaks and chromatic lags, phase-matched asinh colours at
+  `Δt ∈ {−10, 0, 10, 20, 30, 45}`, colour slopes, i/z secondary-bump features, rise/decline/FWHM/Δm15, GP χ²_ν and
+  posterior σ. The other blocks are per-band and joint r/i Bazin fits, spike/flare/AGN/out-of-window variability
+  statistics (Stetson J/K, von Neumann η) and apparent-amplitude features.
+* **`gpgrid-r2.0`** caches the same GP posterior resampled on a `[10, 65]` grid (65 phases from −34 to +94 d in 2-d
+  steps), from which models crop the central `[10, 61]` window (−30 to +90 d, leaving a ±2-step / ±4-d shift margin);
+  channels `μ_{g,r,i,z}`, `σ_{g,r,i,z}`, `log10 s_peak`, `oow_rms_fn`. `models/gp_resnet.py::make_21ch_gp_grid`
+  expands it deterministically (no fitted statistics) to **21 channels**: 4 μ + 4 σ + 3 smoothed asinh colours +
+  4 `dμ/dt` + 4 certainties `1/(1+2σ)` + 2 global channels.
+* **`tpl-r3.0`** (`features/template_features.py`) is an empirical SNANA template bank. High-SNR sims of each class
+  (SNIa, CC_II, CC_Ibc, PecIa) are turned into GP curves, then KMeans(5) per class gives **20 templates**. No real
+  light curve is read when building the bank. Each object is fit with stretch ∈ [0.45, 1.65] × 13, `dt0 ∈ [−45, +25]` d,
+  and a 10% systematic + 0.03 absolute error floor. This produces 16 features: best χ²_ν per class (fixed / free
+  colour), CC − Ia Δχ², and the best-Ia stretch, offset and cosine similarity.
+
+### 9.3 Strict CV, auditing & calibration (`training/strict_cv.py`)
+
+* **Fold decoupling.** For each of the 5 Train folds `k`, every member is fit on `tr_k` only. Early stopping uses
+  inner stratified 3-fold splits *inside* `tr_k`, followed by a refit. Meta-learners and calibrators are trained on
+  inner-OOF predictions computed inside `tr_k`. Val/Test predictions are the mean of the 5 fold models.
+* **`FitAudit`** logs the set of real SNIDs that touched every fit: training, context scaling, early stopping and
+  calibration. `violations()` flags any intersection with `te_k ∪ Val ∪ Test`. All 4 rounds × 3 regimes report
+  **0 violations**, and the round tests assert this.
+* **`sd_scale`** (R3+) rescales each fold's logits to `σ = 3.5` with zero intercept, using the std of the inner-OOF
+  logits. Rankings are preserved and families are put on a common scale before blending. ROC/PR-AUC are computed on
+  these scores.
+* **`reg_zplatt`** standardizes the logit with inner-OOF moments, then fits an unweighted, L2-regularized Platt
+  (pulled toward `a = 3.5`, `b = logit(prior)`). It is used only for probability reporting (Brier, ECE, err@0.5).
+  In the prediction parquets this is `p_ia_calibrated`; `p_ia` is the raw blend.
+* **Sim-vs-Real shortcut removal.** A domain classifier (Track A Train vs SNANA sims) reached AUC ≈ 0.99 on the
+  naïve sim-compatible view. `JOINT_DOMAIN_SHORTCUT_DROP` (R3, 42 columns) and **`JOINT_DOMAIN_SHORTCUT_DROP_R4`
+  (79 columns)** remove legacy SNR/cadence counts, survey time-weight moments, raw apparent host magnitudes and
+  surface brightnesses, and similar columns. They are dropped from every `sim_compatible` view: the sim prior,
+  `joint5_*` and neural context. The real-only `prior_*` view keeps all regime-valid columns. The genuine AGN/M-Star
+  variability features (`KEPT_VARIABILITY_R4`) are deliberately kept. After the R4 drop, the domain AUC fell to
+  ≈ 0.98.
+* **5-class joint subtype heads (`joint5_*`).** LightGBM/XGBoost/CatBoost/HistGB members are trained on real `tr_k`
+  rows plus sims (`w_sim` chosen by inner-OOF AUC inside `tr_k`). Real labels follow `round2_views.real_5class`:
+  SNIa(+pec) / CC_II / CC_Ibc / sim-PecIa / other non-Ia (AGN, SLSN, M-Star, TDE). `P(Ia)` is read from the
+  subtype head.
+* **De-correlated `PrunedKernel`** (R4, real-only `prior_*` family). `prior_logreg` uses all columns (C = 0.015).
+  `prior_rbf_svm` uses an unsupervised PCA keeping 95% variance, never whitened. `prior_enet` uses greedy
+  `|r| < 0.85` pruning in descending univariate-AUC order. Every statistic is fit on the `fit()` rows only.
+
+### 9.4 The 3-architecture GP-Grid neural family (`models/gp_resnet.py`, `training/curriculum.py`)
+
+| architecture | backbone on the 21-ch `[B, 21, 61]` grid | pooling → head |
+|---|---|---|
+| `GPResNet1D(use_21ch=True)` ("`GPResNet1D_21ch`", `resnet21`) | conv stem + 3 multi-scale residual blocks (parallel k=3 / k=7 convs, GroupNorm) | [mean ‖ max ‖ attention] → `Linear(192, 128)` → 4-class |
+| `GPPatchTransformer` | strided conv stem (61 → 31 four-day patches, d = 64) + learned positions → 3-layer Pre-LN Transformer | [mean ‖ max ‖ attention] → `Linear(192, 128)` → 4-class |
+| `GPBiGRUAttn` | `Conv1d(21→64) + GroupNorm` → 2-layer BiGRU(64) → LayerNorm | [mean ‖ max ‖ attention] (384-d) → `Linear(384, 128)` → 4-class |
+
+* **Stage 2 (sim pretraining).** Each architecture is trained on the 8,944 SNANA sims (4 classes) with an **8-target
+  auxiliary regression head**. The sim-truth targets are redshift, absolute peak magnitudes in g/r/i/z, `A_V`,
+  SALT `x1` and `c` (`round3_views.AUX_NAMES`). This forces the embedding to encode physically meaningful
+  stretch/colour/luminosity structure.
+* **Stage 3 (real fine-tuning, per fold, 4 seeds).** Training runs 25 fixed epochs with cosine LR, SWA over the
+  last 6 epochs, 25% sim replay, grid augmentation (band/pre-peak dropout, ±2-step shifts), batch 48 and 3× shift
+  TTA. `phot_all` wraps the pure-LC Stage-2 checkpoint in **`ZeroInitResidualHost`**:
+  `logits = base.forward_lc(x) + host_out(host_mlp(HOST_CLEAN ctx)) · is_real_mask`. `host_out` has zero-initialized
+  weight and bias, so step 0 reproduces the LC model exactly. Simulated replay rows (`is_real_mask = 0`) contribute
+  no gradient to the host branch, so host information is learned from real objects only. The host context scaler
+  is fit inside `tr_k` and audited as `ctx_scaler_fit`. `des_matched` uses the 78-d `DESM_CTX_CLEAN` late-fusion
+  context.
+
+### 9.5 Ensembles, pre-registered selection & the benchmark slots
+
+R4 has five `sd_scale` families (`fam_gp_resnet21`, `fam_gp_patch`, `fam_gp_bigru`, `fam_joint5`, `fam_prior_kernel`)
+and six fixed-weight candidate ensembles per regime. For example, `blend_gp_neural_3arch` = 0.35/0.30/0.35 over the
+three GP-neural families and nothing else. `blend_gp55_plus_joint5` = 0.20/0.15/0.20 GP + 0.45 `joint5`. Before
+Test is touched, each round freezes `argmax S = (356·OOF_AUC + 76·Val_AUC)/432` (tie-break OOF PR-AUC) with a UTC
+timestamp, then scores Test once.
+
+| slot | source | selection status |
+|---|---|---|
+| **M8** | R3 `lc_only` `blend_gp_heavy_3fam` | pre-registered S-winner |
+| **M9** | R3 `phot_all` `blend_balanced_3fam` | pre-registered S-winner |
+| **M10** | R4 `phot_all` `blend_gp_neural_3arch` | highest R4 `phot_all` **Val** AUC; *not* the S-winner; promoted after R4 Test was seen |
+| **M11** | R4 `des_matched` `blend_gp55_plus_joint5` | pre-registered S-winner |
+| refs | R4 `GPPatchTransformer` ×3 regimes, R4 `lc_only`/`phot_all` S-winners, R4 `des_matched` 3-arch blend | `summary_all.csv` only |
+
+`run_benchmarks.py` treats M8–M11 as prediction-only headline entries (`predictor = None`), so they are absent from
+early-epoch re-featurization. `check_round_json` asserts that every registered AUC and calibrated Brier equals
+`round_{3,4}.json` to < 6e-6. Paired bootstrap ΔROC-AUC vs DES `prob_snn_main` (Train OOF, Val, Test) is stored for
+every headline and round model in `metrics.json → paired_delta_auc_vs_prob_snn_main`.
+
+### 9.6 Round tests (`tests/test_round{1..4}_leakage_and_cv.py`)
+
+* **Split contract.** Each round re-asserts the `splits.json` SHA-256 and the catalog assignments.
+* **Regime guards.** `phot_all` rejects spec-z/SED/footprint/target columns but accepts host imaging. `lc_only`
+  rejects every host column. `des_matched` adds only host-z/`mwebv`, and derived cosmology columns are rejected
+  outside `des_matched`.
+* **Leakage.** Strict-CV member isolation; `FitAudit` detects an injected leak; inner folds are stratified and
+  disjoint; fold-paired stacking/calibration returns inner predictions within `tr_k`; `joint5` GBDT fold isolation
+  with nested early stopping; the template bank contains zero real SNIDs.
+* **Shortcut lists.** 42 ⊂ 79 composition; drops apply only in sim-compatible views; kept variability features and
+  GP channel 8 survive; `HOST_CLEAN`/`DESM_CTX_CLEAN` are scale-invariant and regime-valid.
+* **Calibration and kernels.** `sd_scale` preserves fold ranking with zero intercept; `reg_zplatt` is regularized
+  and ranking-safe; `PrunedKernel` screens on fit rows only and its R4 `all` / `corr` / PCA-unwhitened modes are
+  fold-isolated.
+* **Neural.** Deterministic `make_21ch_gp_grid`; forward/aux shapes for all three architectures;
+  `ZeroInitResidualHost` step-0 identity, live gradients and real-only updates; fold-isolated, audited
+  `ctx_scaler_fit`; optimizer parameter groups keep their LRs.
+* **Reports.** Each round report has 0 `FitAudit` violations and a selection frozen before Test.

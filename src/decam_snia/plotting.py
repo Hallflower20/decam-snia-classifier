@@ -30,6 +30,13 @@ BAND_NAMES = ("g", "r", "i", "z")
 BAND_COLORS = {0: "#2a9d8f", 1: "#e76f51", 2: "#9b2226", 3: "#3d405b"}
 MODEL_COLORS = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f",
                 "#bcbd22", "#17becf"]
+
+
+def model_style(j: int) -> dict:
+    """Colour + line style for the j-th model; the palette repeats with dashed lines beyond 10 models."""
+    return {"color": MODEL_COLORS[j % len(MODEL_COLORS)], "ls": "-" if j < len(MODEL_COLORS) else "--"}
+
+
 GROUP_ORDER = ("SNIa", "SNIa-pec", "CC_II", "CC_Ibc", "SLSN", "AGN", "TDE", "M-Star", "SNIa_uncertain", "Untyped")
 
 
@@ -103,17 +110,17 @@ def lightcurve_gallery(store, cat: pd.DataFrame, groups: dict[str, Sequence[int]
 # --------------------------------------------------------------------------------------------- curves
 def plot_roc_pr(y, preds: dict[str, np.ndarray], axes=None, title_suffix: str = ""):
     if axes is None:
-        fig, axes = plt.subplots(1, 2, figsize=(11, 4.4))
+        fig, axes = plt.subplots(1, 2, figsize=(11, 4.4) if len(preds) <= 10 else (12.5, 5.2))
     fig = axes[0].figure
     for j, (name, p) in enumerate(preds.items()):
         k = np.isfinite(p)
         fpr, tpr, _ = roc_curve(y[k], p[k])
         pr, rc, _ = precision_recall_curve(y[k], p[k])
-        col = MODEL_COLORS[j % len(MODEL_COLORS)]
+        st = model_style(j)
         from sklearn.metrics import auc, average_precision_score
 
-        axes[0].plot(fpr, tpr, color=col, lw=1.6, label=f"{name} ({auc(fpr, tpr):.3f})")
-        axes[1].step(rc, pr, where="post", color=col, lw=1.6, label=f"{name} ({average_precision_score(y[k], p[k]):.3f})")
+        axes[0].plot(fpr, tpr, lw=1.6, label=f"{name} ({auc(fpr, tpr):.3f})", **st)
+        axes[1].step(rc, pr, where="post", lw=1.6, label=f"{name} ({average_precision_score(y[k], p[k]):.3f})", **st)
     axes[0].plot([0, 1], [0, 1], "k--", lw=0.8)
     axes[0].set(xlabel="False positive rate (Non-Ia contamination)", ylabel="Efficiency (TPR)", title=f"ROC{title_suffix}")
     axes[1].axhline(np.mean(y), color="k", ls="--", lw=0.8)
@@ -126,15 +133,15 @@ def plot_roc_pr(y, preds: dict[str, np.ndarray], axes=None, title_suffix: str = 
 
 
 def plot_reliability(y, preds: dict[str, np.ndarray], ax=None, n_bins: int = 10):
-    fig, ax = _ax(ax, (5, 4.6))
+    fig, ax = _ax(ax, (5, 4.6) if len(preds) <= 8 else (6.2, 5.6))
     ax.plot([0, 1], [0, 1], "k--", lw=0.8)
     for j, (name, p) in enumerate(preds.items()):
         r = reliability_curve(y, p, n_bins)
         m = r["count"] > 0
         from decam_snia.evaluation.metrics import ece
 
-        ax.plot(r["confidence"][m], r["accuracy"][m], "o-", color=MODEL_COLORS[j % len(MODEL_COLORS)],
-                label=f"{name} (ECE {ece(y, p, n_bins):.3f})", ms=4)
+        ax.plot(r["confidence"][m], r["accuracy"][m], marker="o", label=f"{name} (ECE {ece(y, p, n_bins):.3f})", ms=4,
+                **model_style(j))
     ax.set(xlabel="Predicted P(Ia)", ylabel="Observed Ia fraction", title="Reliability diagram", xlim=(0, 1), ylim=(0, 1))
     ax.legend(fontsize=7)
     return fig, ax

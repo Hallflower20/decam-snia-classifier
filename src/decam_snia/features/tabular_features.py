@@ -38,21 +38,12 @@ validate_feature_columns(TABULAR_NAMES, "phot_only")
 
 
 def validate_model_inputs(columns, regime: str = "phot_only") -> list[str]:
-    """Feature-name guard used by every model input builder.
+    """Feature-name guard used by every model input builder (see :func:`validate_feature_columns`).
 
-    ``phot_only`` delegates to :func:`validate_feature_columns` (rejects ``field``, ``ra``,
-    ``sntype``, ``label``, ``prob_snn*``, ``mwebv``, host-z, …). ``phot_plus_hostz`` additionally
-    allows exactly the isolated context columns :data:`HOSTZ_FEATURE_NAMES` (host spec-z is the
-    only populated DES host redshift; ``hostgal_photoz`` is all -999 upstream).
+    Regimes: ``lc_only`` (alias ``phot_only``), ``phot_all`` (+ photometric host imaging only) and
+    ``des_matched`` (alias ``phot_plus_hostz``: ``phot_all`` + :data:`HOSTZ_FEATURE_NAMES`).
     """
-    cols = list(columns)
-    if regime == "phot_only":
-        return validate_feature_columns(cols, "phot_only")
-    if regime != "phot_plus_hostz":
-        raise ValueError(f"unknown regime {regime!r}")
-    rest = [c for c in cols if c not in HOSTZ_FEATURE_NAMES]
-    validate_feature_columns(rest, "phot_only")
-    return cols
+    return validate_feature_columns(list(columns), regime)
 
 
 def gobs_from_tokens(mjd: np.ndarray, band: np.ndarray, flux_norm: np.ndarray, fluxerr: np.ndarray,

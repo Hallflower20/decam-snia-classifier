@@ -21,6 +21,8 @@ FLUX_CLIP = 50.0
 ERR_MIN = 1e-6
 SCALE_FLOOR = 1e-3
 TOKEN_FEATURES = ("flux_norm", "fluxerr_norm", "asinh_flux", "log_snr", "clean_flag")
+#: Optional 8-d token mode (Round 1): + detection flag, same-band cadence and raw amplitude scale.
+TOKEN_FEATURES_8 = TOKEN_FEATURES + ("is_detect", "log1p_dt_intra_band", "log10_absflux_plus_err")
 
 
 # --------------------------------------------------------------------------------------------
@@ -165,7 +167,8 @@ def crop_indices(mjd: np.ndarray, flux: np.ndarray, fluxerr: np.ndarray, max_len
 
 def tokenize(mjd: np.ndarray, band: np.ndarray, flux: np.ndarray, fluxerr: np.ndarray,
              clean: np.ndarray | None = None, unmasked: np.ndarray | None = None,
-             anchor_shift: float = 0.0, scale_mode: str = "cosmo_quantile") -> TokenizedLC:
+             anchor_shift: float = 0.0, scale_mode: str = "cosmo_quantile", detect: np.ndarray | None = None,
+             n_feat: int = 5) -> TokenizedLC:
     """Build per-token ``u_i`` (5-d) + ``Δt`` + ``g_obs`` using only the unmasked set ``U``.
 
     ``unmasked`` is a boolean mask over epochs (default: all epochs visible). Masked epochs still
@@ -188,7 +191,19 @@ def tokenize(mjd: np.ndarray, band: np.ndarray, flux: np.ndarray, fluxerr: np.nd
     fn, en = scale_flux(flux, fluxerr, s)
     asinh_f = np.arcsinh(flux / (0.05 * s)).astype(np.float32)
     log_snr = (np.sign(flux) * np.log1p(np.abs(flux) / fluxerr)).astype(np.float32)
-    u = np.stack([fn, en, asinh_f, log_snr, np.asarray(clean, np.float32)], axis=1).astype(np.float32)
+    cols = [fn, en, asinh_f, log_snr, np.asarray(clean, np.float32)]
+    if n_feat == 8:
+        det = np.zeros(n, np.float32) if detect is None else np.asarray(detect, np.float32)
+        dti = np.zeros(n, np.float64)
+        for b in np.unique(band):
+            m = np.flatnonzero(band == b)
+            if len(m) > 1:
+                dti[m[1:]] = np.diff(mjd[m])
+        cols += [det, np.log1p(np.clip(dti, 0, None)).astype(np.float32),
+                 (np.log10(np.abs(flux) + fluxerr + 1e-3) - 2.0).astype(np.float32)]
+    elif n_feat != 5:
+        raise ValueError("n_feat must be 5 or 8")
+    u = np.stack(cols, axis=1).astype(np.float32)
     dt = (mjd - t_anchor).astype(np.float32)
     gobs = gobs_from_tokens(mjd[idx], band[idx], fn[idx], fluxerr[idx], s)
     return TokenizedLC(dt=dt, band=band, u=u, gobs=gobs, s_lc=s, t_anchor=t_anchor, unmasked=U, mjd=mjd)

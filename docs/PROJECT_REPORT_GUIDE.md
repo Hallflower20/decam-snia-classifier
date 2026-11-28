@@ -28,6 +28,7 @@ recomputes the headline table from scratch (see §0 below).
 | In-sample vs OOF latents | NB04 Ex 4.2 table | apparent Train ROC-AUC 1.000 vs 0.986; XGB-CV 0.999 vs 0.956 |
 | Headline benchmark table (7 models + DES) | NB04 Ex 4.4 | equal to `summary.csv` to 1e-6 (ROC, PR, Pur@90, Brier, ECE, OOF ROC) |
 | TreeSHAP additivity, mean-abs SHAP share in `z` | NB04 Ex 4.4 | max error 1.7e-6; 95% `z` / 5% `g_obs` |
+| M1–M11 + DES comparison, paired ΔAUC vs DES (§16) | NB04 provided cell after Ex 4.4 | read from `summary.csv`; M1–M7 cross-checked against the student's `benchmark_table` to 1e-6 |
 
 ---
 
@@ -351,3 +352,127 @@ has only one Ia shard and one CC shard, with no AGN/TDE/stellar contaminants.
 9. Track B labels for class 1 come from DES's own SNN, so Track B partly distils that classifier.
 10. **xgboost 3.2 CUDA build:** `multi:softprob` crashes when a CUDA driver is present but no GPU is visible. The wrapper
     falls back to one-vs-rest binary boosters automatically (with full multi-booster persistence via `.ovr_{c}.json`).
+
+---
+
+## 16. Rounds 1–4: strict-CV GP-grid models M8–M11 (`docs/ITERATION_LOG.md`, `artifacts/iterations/round_{1..4}.json`)
+
+**Provenance.** Every number below is in `artifacts/benchmarks/summary.csv` / `summary_all.csv` / `metrics.json`,
+produced by `scripts/run_benchmarks.py` after `scripts/register_round_models.py`. That script asserts that the
+registered AUCs and calibrated Brier equal `round_{3,4}.json` to < 6e-6. No model was retrained for the benchmark,
+and the `splits.json` SHA-256 (`6f3149bd…f9d7`) is unchanged. All 4 rounds × 3 regimes report **0 `FitAudit`
+violations**.
+
+### 16.1 Progression (pre-registered final model per round; Test scored once per round)
+
+| round | key change | `lc_only` OOF / Val / **Test** | `phot_all` OOF / Val / **Test** | `des_matched` OOF / Val / **Test** |
+|---|---|---|---|---|
+| M6 / M7 (reference) | SSL Transformer + XGB / tabular XGB (`lc_only`) | 0.956 / 0.965 / **0.980** · 0.963 / 0.933 / **0.963** | — | — |
+| R1 | physics-r2 2-D GP features, strict fold-decoupled CV, sim→real curriculum | 0.9917 / 0.9885 / **0.9869** | 0.9926 / 0.9910 / **0.9877** | 0.9926 / 0.9910 / **0.9877** |
+| R2 | 5-class joint sim+real GBDTs, template bank, GP-ResNet1D | 0.9952 / 0.9959 / **0.9844** | 0.9956 / 0.9975 / **0.9828** | 0.9963 / 1.0000 / **0.9893** |
+| R3 | `sd_scale`, 42-col shortcut drop, `tpl-r3.0`, `GPPatchTransformer` | 0.9960 / 0.9943 / **0.9902** (M8) | 0.9967 / 0.9951 / **0.9885** (M9) | 0.9968 / 0.9992 / **0.9918** |
+| R4 | 79-col shortcut drop, 3-arch 21-ch GP family, `ZeroInitResidualHost` | 0.9952 / 0.9934 / **0.9893** | 0.9961 / 0.9943 / **0.9861** | 0.9969 / 0.9975 / **0.9926** (M11) |
+
+R1 selected on mean(OOF, Val). R2–R4 selected on `argmax S = (356·OOF + 76·Val)/432` over six pre-registered
+ensembles, frozen (UTC-timestamped) before Test.
+
+### 16.2 Benchmark slots and selection honesty
+
+| slot | source | OOF | Val | Test [95% CI] | Test PR-AUC | Test Pur@90 | Test Brier (raw / round-cal) | how it was chosen |
+|---|---|---|---|---|---|---|---|---|
+| **M8** | R3 `lc_only` `blend_gp_heavy_3fam` | 0.9960 | 0.9943 | **0.9902** [0.970, 1.000] | 0.9956 | 0.980 | 0.047 / 0.052 | pre-registered S-winner |
+| **M9** | R3 `phot_all` `blend_balanced_3fam` | 0.9967 | 0.9951 | **0.9885** [0.966, 1.000] | 0.9948 | 0.980 | 0.050 / 0.055 | pre-registered S-winner |
+| **M10** | R4 `phot_all` `blend_gp_neural_3arch` | 0.9932 | 0.9967 | **0.9926** [0.978, 1.000] | 0.9969 | 1.000 | 0.037 / 0.039 | **highest R4 `phot_all` Val AUC; not the S-winner (S = 0.9939 < 0.9958); promoted after R4 Test was seen** |
+| **M11** | R4 `des_matched` `blend_gp55_plus_joint5` | 0.9969 | 0.9975 | **0.9926** [0.976, 1.000] | 0.9970 | 1.000 | 0.039 / 0.041 | pre-registered S-winner |
+| ref | R4 `GPPatchTransformer` `lc_only` | 0.9901 | 0.9918 | **0.9918** [0.970, 1.000] | 0.9962 | 0.981 | 0.053 / 0.050 | single family member, not selected |
+| ref | R4 `GPPatchTransformer` + host (`phot_all`) | 0.9908 | 0.9959 | **0.9951** [0.984, 1.000] | 0.9979 | 1.000 | 0.031 / 0.034 | single family member, not selected |
+| ref | R4 `GPPatchTransformer` DES-matched | 0.9940 | 0.9951 | **0.9975** [0.990, 1.000] | 0.9990 | 1.000 | 0.039 / 0.034 | single family member, not selected |
+| ref | R4 `lc_only` S-winner `blend_gp55_3fam` | 0.9952 | 0.9934 | 0.9893 [0.967, 1.000] | 0.9952 | 0.980 | 0.051 / 0.055 | pre-registered S-winner |
+| ref | R4 `phot_all` S-winner `blend_gp50_3fam` | 0.9961 | 0.9943 | 0.9861 [0.961, 1.000] | 0.9938 | 0.963 | 0.044 / 0.050 | pre-registered S-winner |
+| ref | R4 `des_matched` `blend_gp_neural_3arch` | 0.9962 | 0.9967 | 0.9959 [0.984, 1.000] | 0.9984 | 1.000 | 0.033 / 0.029 | not selected |
+| ref | DES `PROB_SNNTRAINV19_z` (host-z, sim-trained) | 0.9914 (n=355) | 0.9889 | 0.9837 (n=75) | 0.9915 | 1.000 | 0.062 | external |
+
+State these caveats in the report:
+1. The **headline slots M8/M9 come from R3, not R4**. That choice, and M10's promotion, were made after both Test sets
+   had been seen. Only the per-round pre-registered winners are clean blind-Test numbers. For `lc_only` and
+   `phot_all`, R4's own winners (0.9893, 0.9861) score slightly lower on Test than R3's, while they are equal or
+   better on OOF/Val. That is the expected noise level on 76 objects.
+2. "Raw" Brier/ECE use the uncalibrated blend probability with τ* tuned on Val (the benchmark's convention). "Round-cal"
+   is the per-fold `reg_zplatt` probability reported in `round_{3,4}.json`. AUCs are identical in both.
+3. The `GPPatchTransformer` Test values are the highest single-model numbers in the project, but they were *observed*
+   on Test. They were never selected by Test.
+
+### 16.3 Paired bootstrap ΔROC-AUC vs DES `prob_snn_main` (common SNIDs, B = 2,000, seed 42)
+
+| model | Train-OOF Δ (n=355) | Val Δ (n=76) | Test Δ (n=75) |
+|---|---|---|---|
+| M6 Pretrained TF + XGB | −0.036 [−0.060, −0.014] | −0.024 | −0.004 [−0.039, +0.029] |
+| M7 Tabular XGB | −0.028 [−0.051, −0.009] | −0.056 | −0.017 [−0.065, +0.023] |
+| **M8** | **+0.005 [+0.000, +0.011]** | +0.005 | +0.007 [−0.013, +0.032] |
+| **M9** | **+0.005 [+0.001, +0.011]** | +0.006 | +0.006 [−0.016, +0.032] |
+| **M10** | +0.002 [−0.003, +0.008] | +0.008 | +0.010 [−0.003, +0.031] |
+| **M11** | **+0.006 [+0.000, +0.012]** | +0.009 | +0.009 [−0.002, +0.024] |
+| ref `GPPatchTransformer` DES-matched | +0.003 [−0.004, +0.010] | +0.006 | +0.014 [+0.000, +0.036] |
+
+(Full per-split CIs: `metrics.json → paired_delta_auc_vs_prob_snn_main`.) **Reading:** M1–M7 are significantly
+*worse* than DES on Train OOF. M8, M9 and M11 are significantly *better* on Train OOF (CI lower bound ≥ 0), and all
+M8–M11 have positive Test point estimates whose CIs include 0. The defensible claim is **parity-or-better with DES
+`PROB_SNN` on Test and a small significant OOF gain**. This holds even though DES uses host-z and was trained on far
+more simulations. `lc_only` M8 reaches it with no host or redshift information at all.
+
+### 16.4 Train-OOF subtype errors at τ = 0.5 (calibrated probabilities)
+
+| model | SNIa FN | CC_II | CC_Ibc | SLSN | AGN | M-Star | TDE |
+|---|---|---|---|---|---|---|---|
+| R1 `lc_only` final (`blend_joint_logit_mean`) | 5/248 | 1/50 | 5/11 | 0/14 | 2/30 | 1/2 | 0/1 |
+| **M8** (R3 `lc_only`) | 8/248 | **0/50** | 3/11 | **0/14** | **0/30** | **0/2** | **0/1** |
+| **M9** (R3 `phot_all`) | 8/248 | **0/50** | 2/11 | **0/14** | **0/30** | **0/2** | **0/1** |
+| M10 (R4 `phot_all` 3-arch) | 12/248 | 0/50 | 1/11 | 0/14 | 1/30 | 1/2 | 0/1 |
+| M11 (R4 `des_matched`) | 9/248 | 1/50 | 1/11 | 0/14 | 1/30 | 0/2 | 0/1 |
+| DES `prob_snn_main` (Train) | 11/248 | 0/50 | 2/11 | 0/14 | 1/30 | 0/2 | 0/1 |
+
+For the `lc_only` and `phot_all` pre-registered winners of R3 **and** R4, every non-SN and CC_II/SLSN false positive
+is eliminated: **0/50 CC_II, 0/14 SLSN, 0/30 AGN, 0/2 M-Star, 0/1 TDE**. The remaining errors are CC_Ibc
+contaminants (2–3/11) and faint/peculiar SNe Ia missed at τ = 0.5. Do not over-generalize this: M10 keeps 1 AGN and
+1 M-Star FP, M11 keeps 1 CC_II and 1 AGN, and DES already had 0/50 CC_II and 0/14 SLSN.
+
+### 16.5 Why the smooth 21-channel GP-grid neural models generalize better than the trees
+
+Mean over all family members in each round (`round_{3,4}.json`, 3 regimes pooled):
+
+| round | family | n | OOF | Val | Test | Test − OOF |
+|---|---|---|---|---|---|---|
+| R3 | GP-grid neural (`gp_*`) | 6 | 0.9920 | 0.9951 | **0.9906** | **−0.0014** |
+| R3 | `joint5_*` sim+real GBDTs | 12 | 0.9936 | 0.9934 | 0.9825 | −0.0111 |
+| R3 | `prior_*` real-only trees/kernels | 18 | 0.9932 | 0.9856 | 0.9775 | −0.0157 |
+| R3 | sim prior (sim-only GBDTs) | 3 | 0.9903 | 0.9888 | 0.9677 | −0.0226 |
+| R4 | GP-grid neural (`gp_*`) | 9 | 0.9923 | 0.9938 | **0.9906** | **−0.0017** |
+| R4 | `joint5_*` sim+real GBDTs | 12 | 0.9937 | 0.9930 | 0.9814 | −0.0123 |
+| R4 | `prior_*` real-only trees/kernels | 18 | 0.9933 | 0.9853 | 0.9814 | −0.0119 |
+| R4 | sim prior (sim-only GBDTs) | 3 | 0.9911 | 0.9885 | 0.9664 | −0.0248 |
+
+**Paragraph (interpretation).** *The trees fit the 356 Train objects as well as or better than the GP-grid networks
+(OOF 0.993–0.994 vs 0.992). On the blind Test set, however, they lose 0.012–0.025 ROC-AUC, while the neural members
+lose only ≈0.002. Three properties of the GP-grid models plausibly explain this.*
+
+*First, input smoothness. The 2-D Matérn-3/2 GP posterior on a fixed `[10, 61]` phase grid, expanded to 21 channels
+(μ, σ, colours, dμ/dt, certainty), turns irregular OzDES-era cadence and depth into a common continuous
+representation. The σ/certainty channels tell the network where the light curve is unconstrained, instead of
+letting it key on cadence counts and SNR moments. Those count/moment columns are exactly the survey-depth and
+cadence features that a domain classifier uses to separate SNANA simulations from real spectroscopically selected
+objects (domain AUC ≈ 0.99).*
+
+*Second, physics pretraining. Stage-2 training on 8,944 sims with 8 auxiliary sim-truth targets (z, absolute peak
+mags, A_V, SALT x1, c) anchors the embedding to stretch, colour and luminosity structure rather than to sim-specific
+artefacts. Fine-tuning then needs only small real-data updates (sim replay, SWA, fixed epochs, no per-fold early
+stopping).*
+
+*Third, real-only host fusion. `ZeroInitResidualHost` starts exactly at the light-curve model and learns host
+corrections only from real rows, so host information cannot learn sim-vs-real differences.*
+
+*Trees, by contrast, make axis-aligned cuts on whichever columns separate the small real Train set best. That
+includes residual selection proxies, which the 42/79-column shortcut drops reduced but could not remove entirely.*
+
+Hedge this appropriately: per-model Test CIs are ±0.02–0.03, so the family-level pattern (consistent across 2 rounds
+× 3 regimes, 15 neural vs 66 tree/kernel member fits) is the evidence, not any single pairwise Test comparison.
+

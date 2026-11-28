@@ -1,9 +1,11 @@
 #!/usr/bin/env python
-"""CLI: complete 7-model benchmark + ablations + early-epoch + OOD + calibration + figures.
+"""CLI: complete 11-model benchmark + ablations + early-epoch + OOD + calibration + figures.
 
-Reads ``artifacts/predictions/`` (written by the three training scripts) and produces:
+Reads ``artifacts/predictions/`` (written by the three training scripts, plus the Round 3/4 flagship
+predictions registered by ``scripts/register_round_models.py``) and produces:
 
-* ``artifacts/benchmarks/summary.csv``      – headline 7 models + DES references (Track A Test w/ 95% CIs + OOF Train)
+* ``artifacts/benchmarks/summary.csv``      – headline M1–M11 + DES references (Track A Test w/ 95% CIs + OOF Train
+                                              + paired ΔROC-AUC vs DES ``prob_snn_main``)
 * ``artifacts/benchmarks/summary_all.csv``  – every registered model (ablations, Track B, sim→real)
 * ``artifacts/benchmarks/early_epoch.csv``  – causal + peak-relative prefix truncation (recomputed features)
 * ``artifacts/benchmarks/metrics.json``     – full nested results (strata, calibration, OOD, 3-class, concordance, SNIa?)
@@ -22,12 +24,47 @@ import pandas as pd
 from decam_snia.config import Paths, free_cuda, get_device
 from decam_snia.evaluation.benchmarks import Evaluator, flatten_row, load_predictor
 from decam_snia.evaluation.early_epoch import evaluate_early_epoch, horizons
-from decam_snia.evaluation.metrics import tune_threshold_f1
+from decam_snia.evaluation.metrics import brier, ece, paired_bootstrap_delta_auc, tune_threshold_f1
 from decam_snia.io_utils import load_data, load_json, load_predictions, load_registry, save_json
 from decam_snia import plotting as PL
 
 SHORT = {1: "M1 SNN Baseline", 2: "M2 SNN MC-Dropout", 3: "M3 SNN BBB", 4: "M4 Scratch TF+XGB",
-         5: "M5 Pretrained TF+Linear", 6: "M6 Pretrained TF+XGB", 7: "M7 Tabular XGB"}
+         5: "M5 Pretrained TF+Linear", 6: "M6 Pretrained TF+XGB", 7: "M7 Tabular XGB",
+         8: "M8 GP+Sim5 Hybrid (lc_only)", 9: "M9 GP+Sim5 Hybrid (phot_all)",
+         10: "M10 3-Arch GP-Neural (phot_all)", 11: "M11 GP+Sim5 Hybrid (des_matched)"}
+DELTA_REF = "prob_snn_main"
+SPLIT_OF = {"oof_train": ("train", "p_oof"), "val": ("val", "p_ia"), "test": ("test", "p_ia")}
+
+
+def paired_vs_des(ev: Evaluator, pred: pd.DataFrame, n_boot: int = 2000) -> dict:
+    """Paired stratified bootstrap ΔROC-AUC(model − DES ``prob_snn_main``) on common SNIDs, per split."""
+    out = {}
+    for name, (split, col) in SPLIT_OF.items():
+        if col not in pred:
+            continue
+        p = ev.p(pred, split, col)
+        q = ev.A[split][DELTA_REF].to_numpy(np.float64)
+        if np.isfinite(p).sum() >= 10:
+            out[name] = paired_bootstrap_delta_auc(ev.A[split]["y"].to_numpy(), p, q, n_boot=n_boot, seed=42)
+    return out
+
+
+def round_calibrated(ev: Evaluator, pred: pd.DataFrame) -> dict:
+    """Brier/ECE of the Round 3/4 per-fold ``reg_zplatt`` calibrated column (the values in ``round_{3,4}.json``)."""
+    out = {}
+    for name, (split, _) in SPLIT_OF.items():
+        p = ev.p(pred, split, "p_ia_calibrated")
+        y = ev.A[split]["y"].to_numpy()
+        out[name] = {"brier": float(brier(y, p)), "ece": float(ece(y, p))}
+    return out
+
+
+def check_round_json(key: str, meta: dict, res: dict, rc: dict, tol: float = 6e-6) -> None:
+    """Every Round 3/4 entry must reproduce the AUCs and calibrated Brier stored in ``round_{3,4}.json``."""
+    for js, ref in meta["round_json_metrics"].items():
+        got = res["oof_train"]["roc_auc"] if js == "oof_train" else res[js]["roc_auc"]
+        assert abs(got - ref["roc_auc"]) < tol, (key, js, got, ref["roc_auc"])
+        assert abs(rc[js]["brier"] - ref["brier_calibrated"]) < tol, (key, js, rc[js]["brier"], ref["brier_calibrated"])
 
 
 def main(argv=None) -> int:
@@ -54,16 +91,33 @@ def main(argv=None) -> int:
     for key, meta in reg.items():
         res = ev.evaluate(preds[key])
         res["meta"] = meta
-        res["ambiguous_snia"] = ev.ambiguous_snia(preds[key])
+        is_round = meta.get("group") in ("round3", "round4")
+        # Round 3/4 files cover only the 508 Track A objects (no SNIa? predictions) → skip that diagnostic
+        res["ambiguous_snia"] = None if is_round else ev.ambiguous_snia(preds[key])
         res["concordance"] = ev.concordance(preds[key])
         tc = ev.three_class(preds[key])
         if tc:
             res["three_class"] = tc
         if any(c in preds[key] for c in ("entropy", "mi")):
             res["ood"] = ev.ood(preds[key])
+        extra = {"group": meta.get("group"), "track": meta.get("track"), "regime": meta.get("regime"),
+                 "model_num": meta.get("model_num")}
+        if meta.get("headline") or is_round:
+            res["paired_vs_prob_snn_main"] = paired_vs_des(ev, preds[key])
+            for js, d in res["paired_vs_prob_snn_main"].items():
+                pre = "oof" if js == "oof_train" else js
+                extra.update({f"{pre}_dauc_vs_snn_main": d["delta"], f"{pre}_dauc_vs_snn_main_lo": d["lo"],
+                              f"{pre}_dauc_vs_snn_main_hi": d["hi"], f"{pre}_dauc_vs_snn_main_n": d["n"]})
+        if is_round:
+            rc = round_calibrated(ev, preds[key])
+            check_round_json(key, meta, res, rc)
+            res["round_calibrated"] = rc
+            extra["selection"] = meta.get("selection")
+            for js, d in rc.items():
+                pre = "oof" if js == "oof_train" else js
+                extra[f"{pre}_brier_roundcal"], extra[f"{pre}_ece_roundcal"] = d["brier"], d["ece"]
         results[key] = res
-        rows.append(flatten_row(meta["name"], key, res, {"group": meta.get("group"), "track": meta.get("track"),
-                                                         "regime": meta.get("regime"), "model_num": meta.get("model_num")}))
+        rows.append(flatten_row(meta["name"], key, res, extra))
     allt = pd.DataFrame(rows)
     des = ev.des_reference_rows()
     for col, r in des.items():
@@ -81,32 +135,43 @@ def main(argv=None) -> int:
     cols = list(dict.fromkeys(
         ["model", "key", "model_num", "test_coverage", "test_eff_at_0.5_covered_ia"]
         + [c for c in allt.columns if c.startswith(("test_", "oof_"))]
-        + ["tau_star"]
+        + ["val_roc_auc", "val_pr_auc", "val_brier_roundcal"]
+        + [c for c in allt.columns if c.startswith("val_dauc_")]
+        + ["tau_star", "selection"]
     ))
     head[[c for c in cols if c in head]].to_csv(out / "summary.csv", index=False)
-    print(head[["model", "test_roc_auc", "test_pr_auc", "test_purity_at_eff90", "test_f1_tau_star", "test_brier",
-                "test_ece", "oof_roc_auc", "oof_pr_auc"]].to_string(index=False), flush=True)
+    print(head[["model", "val_roc_auc", "test_roc_auc", "test_pr_auc", "test_purity_at_eff90", "test_f1_tau_star",
+                "test_brier", "test_ece", "oof_roc_auc", "oof_pr_auc", "test_dauc_vs_snn_main"]].to_string(index=False),
+          flush=True)
 
     # recon-error OOD (model independent, zero labels)
     ood_recon = ev.ood(pd.DataFrame({"snid": recon.index, "p_ia": 0.0}), {"ssl_recon_err": recon}) if recon is not None else None
     sim = P.artifacts / "supernnova" / "sim_transfer.json"
     metrics = {"models": results, "des_references": des, "ood_ssl_recon_error": ood_recon,
                "sim_transfer": load_json(sim) if sim.exists() else None,
-               "track_a_counts": {s: {"n": int(len(ev.A[s])), "n_ia": int(ev.A[s]["y"].sum())} for s in ev.A}}
+               "track_a_counts": {s: {"n": int(len(ev.A[s])), "n_ia": int(ev.A[s]["y"].sum())} for s in ev.A},
+               "paired_delta_auc_vs_prob_snn_main": {
+                   k: {"model": SHORT.get(r["meta"].get("model_num")) or r["meta"]["name"], **r["paired_vs_prob_snn_main"]}
+                   for k, r in results.items() if "paired_vs_prob_snn_main" in r},
+               "headline_selection": {SHORT[m["model_num"]]: m.get("selection", "M1-M7 controlled baseline")
+                                      for m in reg.values() if m.get("headline")}}
     for f in ("latent_alignment.json", "latent_alignment_scratch.json", "feature_ladder.json"):
         p = P.artifacts / "transformer_xgb" / f
         if p.exists():
             metrics[f.replace(".json", "")] = load_json(p)
 
-    # ------------------------------------------------------------------ early-epoch (headline models)
-    headline = {k: m for k, m in reg.items() if m.get("headline") and m.get("predictor")}
-    headline = dict(sorted(headline.items(), key=lambda kv: kv[1]["model_num"]))
+    # ------------------------------------------------------------------ early-epoch (headline models with a predictor)
+    headline_early = {k: m for k, m in reg.items() if m.get("headline") and m.get("predictor")}
+    headline_early = dict(sorted(headline_early.items(), key=lambda kv: kv[1]["model_num"]))
+    # all headline models (M1–M11; M8–M11 are prediction-only: no predictor, so no early-epoch re-featurization)
+    headline_all = dict(sorted({k: m for k, m in reg.items() if m.get("headline")}.items(),
+                               key=lambda kv: kv[1]["model_num"]))
     if not args.skip_early:
         dev = get_device()
         T = ev.A["test"]
         yt = T["y"].to_numpy()
         ee = []
-        for key, meta in headline.items():
+        for key, meta in headline_early.items():
             t1 = time.time()
             fn = load_predictor(meta, P, dev)
             tau = results[key]["tau_star"]
@@ -131,14 +196,14 @@ def main(argv=None) -> int:
 
     yt = ev.A["test"]["y"].to_numpy()
     yo = ev.A["train"]["y"].to_numpy()
-    hp = {SHORT[m["model_num"]]: ev.p(preds[k], "test") for k, m in headline.items()}
+    hp = {SHORT[m["model_num"]]: ev.p(preds[k], "test") for k, m in headline_all.items()}
     for col in ("prob_snn_main", "prob_snn_noz_ens"):
         q = ev.A["test"][col].to_numpy(np.float64)
         if np.isfinite(q).all():
             hp[f"DES {col}"] = q
     fig, _ = PL.plot_roc_pr(yt, hp, title_suffix=" — Track A spec Test (n=%d)" % len(yt))
     PL.savefig(fig, fig_dir / "roc_pr_test.png")
-    hpo = {SHORT[m["model_num"]]: ev.p(preds[k], "train", "p_oof") for k, m in headline.items()}
+    hpo = {SHORT[m["model_num"]]: ev.p(preds[k], "train", "p_oof") for k, m in headline_all.items()}
     fig, _ = PL.plot_roc_pr(yo, hpo, title_suffix=" — 5-fold OOF Train (n=%d)" % len(yo))
     PL.savefig(fig, fig_dir / "roc_pr_oof_train.png")
     fig, _ = PL.plot_reliability(yt, {k: v for k, v in hp.items() if not k.startswith("DES")})
@@ -156,14 +221,16 @@ def main(argv=None) -> int:
     for _, r in ht.iterrows():
         for tier in ("shallow", "deep"):
             sd.append({"model": r["model"], "tier": tier, "ROC-AUC": r.get(f"test_roc_auc_{tier}")})
-    fig, _ = PL.plot_grouped_bars(pd.DataFrame(sd), "model", "tier", "ROC-AUC", title="Shallow vs deep fields (Test)")
+    fig, ax = plt.subplots(figsize=(max(8.0, 1.05 * len(ht)), 4.4))
+    PL.plot_grouped_bars(pd.DataFrame(sd), "model", "tier", "ROC-AUC", ax=ax, title="Shallow vs deep fields (Test)")
+    ax.set_ylim(0.5, 1.0)
     PL.savefig(fig, fig_dir / "shallow_vs_deep_test.png")
     plt.close("all")
 
     # uncertainty by spectroscopic group (Val+Test)
     c = cat[cat["split"].isin(["val", "test"]) & cat["has_valid_lc"]].copy()
     c["group"] = c["spec_subtype_group"]
-    unc_keys = [k for k, m in headline.items() if m.get("uncertainty")]
+    unc_keys = [k for k, m in headline_early.items() if m.get("uncertainty")]
     if unc_keys:
         fig, axes = plt.subplots(len(unc_keys), 2, figsize=(13, 3.6 * len(unc_keys)), squeeze=False)
         for j, k in enumerate(unc_keys):

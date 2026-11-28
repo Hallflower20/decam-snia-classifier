@@ -104,6 +104,7 @@ class TransformerConfig:
     max_len: int = 256
     num_classes: int = 2
     use_global_scale: bool = True
+    band_pool: bool = False
 
 
 @dataclass

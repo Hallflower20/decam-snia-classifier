@@ -48,17 +48,91 @@ class FeatureLeakageError(ValueError):
     pass
 
 
+# --------------------------------------------------------------------------------------------
+# Regimes
+# --------------------------------------------------------------------------------------------
+#: Canonical regimes. ``lc_only``: pure light-curve features (no host, no MW E(B-V), no redshift).
+#: ``phot_all``: ``lc_only`` + photometric DECam host *imaging* (zero spectroscopy).
+#: ``des_matched``: ``phot_all`` + host spec-z context + MW E(B-V) (secondary diagnostic only).
+REGIMES = ("lc_only", "phot_all", "des_matched")
+REGIME_ALIASES = {"phot_only": "lc_only", "phot_plus_hostz": "des_matched"}
+
+#: Exactly the extra context columns ``des_matched`` allows on top of ``phot_all``.
+DES_MATCHED_EXTRA_COLUMNS: frozenset[str] = frozenset({"hostgal_specz", "hostgal_specz_err", "hostz_missing", "mwebv"})
+
+#: Round 2: cosmology / extinction-derived features (distance modulus from ``hostgal_specz``, MW
+#: E(B-V) corrections, rest-frame time scales). Allowed **only** in ``des_matched``.
+DES_MATCHED_DERIVED_PREFIXES = ("abs_mag_", "rest_", "mw_corr_")
+
+#: Host-derived quantities that are NOT pure imaging (SED fits tied to spec-z, redshifts, IDs, astrometry).
+FORBIDDEN_HOST_SUBSTRINGS = ("specz", "photoz", "zphot", "redshift", "logmass", "logsfr", "logssfr",
+                             "objid", "ellipticity", "sqradius", "confusion", "hostgal_ra", "hostgal_dec",
+                             "hostgal2_ra", "hostgal2_dec", "hostgal_flag", "hostgal2_flag")
+FORBIDDEN_HOST_PREFIXES = ("hostgal_color", "hostgal2_color", "sim_hostlib", "sim_redshift")
+FORBIDDEN_DES_PREFIXES = ("prob_snn", "prob_scone", "prob_snirf", "probcc", "label", "in_des_hd", "mwebv",
+                          "redshift_final", "field", "sim_type", "sim_model", "salt", "vpec", "lensdmu")
+FORBIDDEN_EXACT_EXTRA: frozenset[str] = frozenset({
+    "in_moller2024", "in_main_classification", "agn_scan", "search_type", "vpec", "lensdmu", "x0", "x1",
+    "x0err", "x1err", "c", "cerr", "mb", "mberr", "fitprob", "fitchi2", "mu", "muerr", "pkmjd", "pkmjderr",
+})
+
+
+def canonical_regime(regime: str) -> str:
+    r = REGIME_ALIASES.get(regime, regime)
+    if r not in REGIMES:
+        raise ValueError(f"unknown regime {regime!r}; expected one of {REGIMES} (aliases {REGIME_ALIASES})")
+    return r
+
+
+def is_host_feature(name: str) -> bool:
+    """Any column derived from host-galaxy measurements (forbidden in ``lc_only``)."""
+    n = name.lower()
+    return "host" in n or n.startswith(("delta_m_host", "is_hostless", "is_nuclear"))
+
+
+def _always_forbidden(n: str) -> bool:
+    return (n in FORBIDDEN_SHORTCUT_COLUMNS or n in FORBIDDEN_TARGET_COLUMNS or n in REDSHIFT_DIAGNOSTIC_COLUMNS
+            or n in FORBIDDEN_EXACT_EXTRA or n.startswith(FORBIDDEN_DES_PREFIXES))
+
+
+def _forbidden_host(n: str) -> bool:
+    return any(s in n for s in FORBIDDEN_HOST_SUBSTRINGS) or n.startswith(FORBIDDEN_HOST_PREFIXES)
+
+
 def validate_feature_columns(columns: Iterable[str], regime: str = "phot_only") -> list[str]:
-    """Raise :class:`FeatureLeakageError` if any column is forbidden for ``regime``."""
+    """Raise :class:`FeatureLeakageError` if any column is forbidden for ``regime``.
+
+    * every regime: footprint (``ra``, ``dec``, ``field*``, ``ccdnum``, ``xpix``, ``ypix``, ``zeropt``),
+      targets / labels / ``sntype``, DES probabilities (``prob_snn*``, ``prob_scone``, ``prob_snirf*``,
+      ``probcc*``), ``in_des_hd_*``, ``agn_scan``, SALT fit parameters, ``redshift_final*``;
+    * ``lc_only`` (alias ``phot_only``): additionally every host-derived column and ``mwebv*``;
+    * ``phot_all``: host imaging allowed, but spec-z / photo-z / SED fits (``logmass``, ``logsfr``,
+      ``logssfr``, ``hostgal_color*``), host IDs/astrometry and ``mwebv*`` are rejected;
+    * ``des_matched``: ``phot_all`` + exactly ``hostgal_specz, hostgal_specz_err, hostz_missing, mwebv``
+      + the cosmology/extinction-derived ``abs_mag_*``, ``rest_*``, ``mw_corr_*`` features
+      (:data:`DES_MATCHED_DERIVED_PREFIXES`, rejected in ``lc_only`` and ``phot_all``).
+      The legacy alias ``phot_plus_hostz`` additionally tolerates the null-signal context columns
+      ``mwebv_err, hostgal_photoz(_err), dovekie_host_zphot`` for backward compatibility.
+    """
     cols = [c for c in columns]
-    low = {c: c.lower() for c in cols}
-    bad = [c for c in cols if low[c] in FORBIDDEN_SHORTCUT_COLUMNS or low[c] in FORBIDDEN_TARGET_COLUMNS
-           or low[c].startswith(("prob_snn", "prob_scone", "prob_snirf"))
-           or low[c] in REDSHIFT_DIAGNOSTIC_COLUMNS]
-    if regime == "phot_only":
-        bad += [c for c in cols if low[c] in METADATA_ABLATION_COLUMNS]
-    elif regime != "phot_plus_hostz":
-        raise ValueError(f"unknown regime {regime!r}")
+    r = canonical_regime(regime)
+    legacy = regime == "phot_plus_hostz"
+    bad = []
+    for c in cols:
+        n = c.lower()
+        if n.startswith(DES_MATCHED_DERIVED_PREFIXES):
+            if r != "des_matched":
+                bad.append(c)
+            continue
+        if r == "des_matched" and (n in DES_MATCHED_EXTRA_COLUMNS or (legacy and n in METADATA_ABLATION_COLUMNS)):
+            continue
+        if _always_forbidden(n):
+            bad.append(c)
+        elif n in METADATA_ABLATION_COLUMNS:
+            bad.append(c)
+        elif is_host_feature(n):
+            if r == "lc_only" or _forbidden_host(n):
+                bad.append(c)
     if bad:
         raise FeatureLeakageError(f"forbidden feature columns for regime={regime}: {sorted(set(bad))}")
     return cols

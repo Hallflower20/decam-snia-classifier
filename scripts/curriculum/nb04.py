@@ -17,6 +17,9 @@ the cosmology metrics and build the final benchmark.
 | **4.2** | Out-of-fold latent extraction + `xgboost.XGBClassifier` on `[z ‖ g_obs]` | Why in-sample embeddings overfit at $N=356$ |
 | **4.3** | `purity_at_efficiency`, 10-bin ECE, Brier, stratified bootstrap CIs | Metrics a cosmologist actually needs |
 | **4.4** | Exact TreeSHAP + the 7-model / DES benchmark table | Interpretability and the final comparison |
+
+The final (provided) section puts your table next to the Round 1–4 strict-CV GP-Grid models **M8–M11**
+from `artifacts/benchmarks/summary.csv`.
 '''
 
 CELLS = [
@@ -650,6 +653,62 @@ CELLS = [
               f"DES PROB_SNN for {np.mean(amb.prob_snn_main.dropna() > 0.5):.0%}")
     '''),
     md(r'''
+        ## Beyond M1–M7: the Round 1–4 GP-Grid models (M8–M11) in `artifacts/benchmarks/summary.csv`
+
+        After this course's seven controlled models, four rounds of strict fold-decoupled CV
+        (`scripts/run_round1.py` … `run_round4.py`, log in `docs/ITERATION_LOG.md`) produced the flagship models
+        **M8–M11**. Every fit is audited by `FitAudit` (zero Val/Test/held-out-fold SNIDs in any fit), and the
+        Track A Val/Test split never changes. The new ingredients are a 2-D Matérn-3/2 Gaussian process
+        in (time, wavelength). It is cached on a `[10, 65]` grid (−34 to +94 d), cropped to a `[10, 61]` window (−30 to +90 d), and expanded to 21 channels
+        (μ, σ, colours, dμ/dt, certainty). Three neural architectures read that grid (`GPResNet1D_21ch`,
+        `GPPatchTransformer`, `GPBiGRUAttn`). Each is pre-trained on SNANA sims with 8 sim-truth auxiliary
+        targets (redshift, 4 absolute peak magnitudes, $A_V$, SALT $x_1$, $c$) and then fine-tuned on the
+        356 real Train objects. These are blended with sim-informed
+        5-class GBDTs.
+
+        Read the selection provenance before comparing numbers. **M8, M9, M11** are the *pre-registered* winners
+        of `argmax S = (356·OOF + 76·Val)/432` in their round and regime, frozen before that round's single Test
+        evaluation. **M10** is the R4 `phot_all` ensemble with the highest **Val** AUC (the pure 3-architecture
+        GP-neural blend). It is *not* an S-winner, and it was promoted to a headline slot after R4 Test had
+        been seen. Treat its Test number as optimistic. Only the paired ΔAUC against DES `PROB_SNN` on the
+        same objects tells you whether a gap is significant.
+    '''),
+    code(r'''
+        # ---- Provided: M1–M11 + DES from the benchmark table (no new training) ----------------------------
+        S11 = pd.read_csv(B / "summary.csv")
+        h11 = S11[S11.model_num.notna()].sort_values("model_num").copy()
+        h11.index = [f"M{int(n)} {m}" for n, m in zip(h11.model_num, h11.model)]
+        assert h11.model_num.astype(int).tolist() == list(range(1, 12)), "run scripts/run_benchmarks.py first"
+        for name, key in MODELS.items():                          # M1–M7 rows = what YOUR benchmark_table reproduced
+            assert np.isclose(bench.loc[name, "roc_auc"], h11.set_index("key").loc[key, "test_roc_auc"], atol=1e-6)
+        des = S11[S11.key == "prob_snn_main"].iloc[0]
+        cols = ["oof_roc_auc", "val_roc_auc", "test_roc_auc", "test_roc_auc_lo", "test_roc_auc_hi", "test_pr_auc",
+                "test_dauc_vs_snn_main", "test_dauc_vs_snn_main_lo", "test_dauc_vs_snn_main_hi"]
+        with pd.option_context("display.precision", 4):
+            display(h11[cols].round(4))
+        print(f"DES PROB_SNN (sim-trained, host-z): Val {des.val_roc_auc:.4f} | Test {des.test_roc_auc:.4f} "
+              f"(coverage {des.test_coverage})")
+
+        fig, axes = plt.subplots(1, 2, figsize=(16, 5.2))
+        yy = np.arange(len(h11))[::-1]
+        colors = ["#8d99ae" if n <= 7 else "#e76f51" for n in h11.model_num]
+        for ax, (c, lo, hi, xl) in zip(axes, [("test_roc_auc", "test_roc_auc_lo", "test_roc_auc_hi", "Test ROC-AUC [95% bootstrap CI]"),
+                                              ("test_dauc_vs_snn_main", "test_dauc_vs_snn_main_lo", "test_dauc_vs_snn_main_hi",
+                                               "paired ΔROC-AUC vs DES PROB_SNN on n=75 [95% CI]")]):
+            ax.errorbar(h11[c], yy, xerr=[h11[c] - h11[lo], h11[hi] - h11[c]], fmt="none", ecolor="#adb5bd", capsize=3)
+            ax.scatter(h11[c], yy, c=colors, zorder=3, s=40)
+            ax.set_yticks(yy); ax.set_yticklabels(h11.index, fontsize=8); ax.set_xlabel(xl)
+        axes[0].axvline(des.test_roc_auc, color="#264653", ls="--", lw=1, label=f"DES PROB_SNN {des.test_roc_auc:.3f}")
+        axes[0].axvline(0.99, color="#e76f51", ls=":", lw=1, label="0.99"); axes[0].legend(fontsize=8, loc="lower left")
+        axes[0].set_title("M1–M7 (grey, this course) vs M8–M11 (orange, Rounds 3–4)")
+        axes[1].axvline(0, color="k", lw=0.8); axes[1].set_title("CI excludes 0 ⇒ significant difference from DES")
+        plt.tight_layout(); plt.show()
+        gp = h11[h11.model_num >= 8]
+        print(f"M8–M11 Test ROC-AUC: {gp.test_roc_auc.min():.4f}–{gp.test_roc_auc.max():.4f}; > 0.99: "
+              f"{gp.index[gp.test_roc_auc > 0.99].tolist()}; best of M1–M7: {h11[h11.model_num <= 7].test_roc_auc.max():.4f}")
+        print("CI of ΔAUC vs DES includes 0 for:", [m for m, r in gp.iterrows() if r.test_dauc_vs_snn_main_lo <= 0])
+    '''),
+    md(r'''
         ## Reflection — the four instructor feedback items (answer each in 3–5 sentences, citing numbers from above)
 
         1. **Observed vs simulated data.** Where exactly were observed and simulated light curves used for pretraining,
@@ -688,5 +747,10 @@ CELLS = [
            we claim parity with M7/DES. Purity@90% efficiency (0.980) tracks cosmology contamination; ECE/Brier reveal
            BBB under-confidence; deep fields (n=18) show where RNNs drop sharply; early-epoch curves track performance
            as light accumulates after trigger (and M6 retains 0.979 on the `n=72` strict non-`?` spectroscopic subset).
+           **M8–M11** (Rounds 3–4; GP-grid neural + sim-informed GBDTs) reach Test ROC-AUC 0.989–0.993 with
+           OOF ≥ 0.993. That is a clear gain over M1–M7, which reach ≤ 0.980 Test and ≤ 0.963 OOF. Against DES
+           `PROB_SNN` (0.984 Test, host-z, trained on far more simulations), every paired ΔAUC is positive. Every
+           95% CI still includes 0, so on 75 objects the honest claim is *parity-or-better with DES*, not
+           superiority. M10 was promoted after its Test score was seen, so its number is optimistic.
     '''),
 ]

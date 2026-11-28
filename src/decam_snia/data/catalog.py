@@ -497,3 +497,94 @@ def build_catalog(
     if cat["snid"].duplicated().any():
         raise AssertionError("duplicate snid in catalog")
     return cat
+
+
+# --------------------------------------------------------------------------------------------
+# Photometric host-galaxy imaging (``phot_all`` regime; zero spectroscopy)
+# --------------------------------------------------------------------------------------------
+#: HEAD columns that are pure DECam *imaging* measurements of the matched host(s). SED fits
+#: (LOGMASS / LOGSFR / LOGsSFR / COLOR) and every redshift are deliberately excluded: in DES-SN5YR
+#: they are tied to the host spectroscopic redshift. ELLIPTICITY / SQRADIUS / CONFUSION / PHOTOZ are
+#: 100% sentinel in the released HEAD and are not extracted.
+HOST_PHOT_BANDS = ("g", "r", "i", "z")
+HOST_PHOT_HEAD_COLUMNS: tuple[str, ...] = (
+    ("HOSTGAL_NMATCH", "HOSTGAL_NMATCH2", "HOSTGAL_SNSEP", "HOSTGAL_DDLR")
+    + tuple(f"HOSTGAL_MAG_{b}" for b in HOST_PHOT_BANDS)
+    + tuple(f"HOSTGAL_MAGERR_{b}" for b in HOST_PHOT_BANDS)
+    + tuple(f"HOSTGAL_SB_FLUXCAL_{b}" for b in HOST_PHOT_BANDS)
+    + ("HOSTGAL2_SNSEP", "HOSTGAL2_DDLR")
+    + tuple(f"HOSTGAL2_MAG_{b}" for b in HOST_PHOT_BANDS)
+    + tuple(f"HOSTGAL2_MAGERR_{b}" for b in HOST_PHOT_BANDS)
+)
+HOST_PHOT_FLAG_COLUMNS = ("hostgal_missing", "hostgal_ddlr_missing", "hostgal_mag_missing", "hostgal2_present")
+#: Output catalog column names (lower-case HEAD name) + explicit missing flags.
+HOST_PHOT_CATALOG_COLUMNS: tuple[str, ...] = tuple(c.lower() for c in HOST_PHOT_HEAD_COLUMNS) + HOST_PHOT_FLAG_COLUMNS
+
+
+def _clean_range(x, lo: float, hi: float, lo_inclusive_bad: bool = True) -> np.ndarray:
+    x = np.asarray(x, np.float64).copy()
+    bad = ~np.isfinite(x) | (x >= hi) | ((x <= lo) if lo_inclusive_bad else (x < lo))
+    x[bad] = np.nan
+    return x
+
+
+def clean_host_photometry(head: pd.DataFrame) -> pd.DataFrame:
+    """Sentinel-cleaned photometric host columns (``NaN`` for -9 / -10 / -999 / 99 / 999 sentinels).
+
+    Rules: magnitudes ``<= 0`` or ``>= 50``; magerrs ``< 0`` or ``>= 50``; ``ddlr`` / ``snsep``
+    ``< 0`` or ``>= 90``; ``sb_fluxcal`` ``<= -90`` or ``>= 1e8``. Columns absent from ``head`` are
+    returned as all-``NaN`` (e.g. minimal synthetic fixtures). Row order follows ``head``.
+    """
+    n = len(head)
+    out = pd.DataFrame(index=range(n))
+    for c in HOST_PHOT_HEAD_COLUMNS:
+        x = head[c].to_numpy(np.float64) if c in head else np.full(n, np.nan)
+        lc = c.lower()
+        if "_magerr_" in lc:
+            x = _clean_range(x, 0.0, 50.0, lo_inclusive_bad=False)
+        elif "_mag_" in lc:
+            x = _clean_range(x, 0.0, 50.0)
+        elif lc.endswith(("_ddlr", "_snsep")):
+            x = _clean_range(x, 0.0, 90.0, lo_inclusive_bad=False)
+        elif "_sb_fluxcal_" in lc:
+            x = _clean_range(x, -90.0, 1e8)
+        elif "nmatch" in lc:
+            x = np.where(np.isfinite(x) & (x >= 0), x, np.nan)
+        out[lc] = x.astype(np.float32)
+    mags = out[[f"hostgal_mag_{b}" for b in HOST_PHOT_BANDS]].to_numpy()
+    out["hostgal_mag_missing"] = ~np.isfinite(mags).any(1)
+    out["hostgal_ddlr_missing"] = ~np.isfinite(out["hostgal_ddlr"].to_numpy())
+    nm = out["hostgal_nmatch"].to_numpy()
+    out["hostgal_missing"] = (np.nan_to_num(nm, nan=0.0) <= 0) | (out["hostgal_ddlr_missing"] & out["hostgal_mag_missing"])
+    out["hostgal2_present"] = np.isfinite(out["hostgal2_ddlr"].to_numpy()) | np.isfinite(
+        out[[f"hostgal2_mag_{b}" for b in HOST_PHOT_BANDS]].to_numpy()).any(1)
+    return out
+
+
+def read_host_photometry(head_path: str | os.PathLike) -> pd.DataFrame:
+    """Read ``SNID`` + every available :data:`HOST_PHOT_HEAD_COLUMNS` from an SNANA HEAD file."""
+    from astropy.io import fits
+
+    from decam_snia.data.parser import read_head
+
+    with fits.open(head_path, memmap=False) as hdul:
+        names = set(hdul[1].data.columns.names)
+    cols = ["SNID"] + [c for c in HOST_PHOT_HEAD_COLUMNS if c in names]
+    head = read_head(head_path, cols)
+    out = clean_host_photometry(head)
+    out.insert(0, "snid", head["SNID"].astype(np.int64).to_numpy())
+    return out
+
+
+def attach_host_photometry(cat: pd.DataFrame, host: pd.DataFrame, key: str = "snid") -> pd.DataFrame:
+    """Left-merge host photometry onto ``cat`` by ``key`` preserving row order and every other column."""
+    cols = [c for c in HOST_PHOT_CATALOG_COLUMNS if c in host]
+    base = cat.drop(columns=[c for c in cols if c in cat])
+    m = base[[key]].merge(host[[key] + cols], on=key, how="left", validate="one_to_one")
+    for c in cols:
+        base[c] = m[c].to_numpy()
+    for c in HOST_PHOT_FLAG_COLUMNS:
+        if c in base:
+            v = base[c]
+            base[c] = v.fillna(c != "hostgal2_present").astype(bool) if v.dtype == object else v.astype(bool)
+    return base

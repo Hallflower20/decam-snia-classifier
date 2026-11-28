@@ -50,14 +50,46 @@ def draw_mask(n: int, ratio: float, rng: np.random.Generator) -> np.ndarray:
     return m
 
 
+def draw_visit_block_mask(mjd: np.ndarray, ratio: float, rng: np.random.Generator, visit_window: float = 0.25,
+                          block_days: tuple[float, float] = (10.0, 25.0)) -> np.ndarray:
+    """Round 1 SSL mask: 50% *visit-level* masking (all bands within ±``visit_window`` d of a drawn
+    epoch are masked together, repeated until ~``ratio`` of epochs are hidden) or 50% one contiguous
+    temporal block of ``U(10, 25)`` days. Concurrent same-night bands can therefore never be used to
+    trivially interpolate a masked token. Always keeps >= 2 unmasked epochs.
+    """
+    mjd = np.asarray(mjd, np.float64)
+    n = len(mjd)
+    m = np.zeros(n, bool)
+    if n < 3:
+        return m
+    target = max(1, int(math.floor(ratio * n)))
+    if rng.random() < 0.5:
+        order = rng.permutation(n)
+        for j in order:
+            if m.sum() >= target:
+                break
+            m |= np.abs(mjd - mjd[j]) <= visit_window
+    else:
+        L = rng.uniform(*block_days)
+        c = mjd[rng.integers(n)]
+        a = c - rng.uniform(0, L)
+        m = (mjd >= a) & (mjd <= a + L)
+        if not m.any():
+            m[rng.integers(n)] = True
+    if (~m).sum() < 2:
+        keep = rng.choice(np.flatnonzero(m), 2 - int((~m).sum()), replace=False)
+        m[keep] = False
+    return m
+
+
 def make_item(lc: LightCurve, scaler: StandardScalerNP, masked: np.ndarray | None = None,
-              anchor_shift: float = 0.0, max_len: int = 256, y: int = -1, w: float = 1.0) -> dict:
+              anchor_shift: float = 0.0, max_len: int = 256, y: int = -1, w: float = 1.0, n_feat: int = 5) -> dict:
     keep = crop_indices(lc.mjd, lc.flux, lc.fluxerr, max_len)
     mjd, band, flux, err, clean = lc.mjd[keep], lc.band[keep], lc.flux[keep], lc.fluxerr[keep], lc.clean[keep]
     if masked is not None:
         masked = masked[: len(keep)] if len(masked) >= len(keep) else masked
     unmasked = None if masked is None else ~masked
-    tok = tokenize(mjd, band, flux, err, clean, unmasked, anchor_shift)
+    tok = tokenize(mjd, band, flux, err, clean, unmasked, anchor_shift, detect=lc.detect[keep], n_feat=n_feat)
     n = len(mjd)
     return {
         "dt": tok.dt, "band": band.astype(np.int64), "u": tok.u,
@@ -75,7 +107,11 @@ class TokenDataset(Dataset):
     """
 
     def __init__(self, lcs: list[LightCurve], scaler: StandardScalerNP, mode: str = "eval", y=None, w=None,
-                 mask_ratio: float = 0.30, anchor_jitter: float = 5.0, max_len: int = 256, seed: int = 0):
+                 mask_ratio: float = 0.30, anchor_jitter: float = 5.0, max_len: int = 256, seed: int = 0,
+                 n_feat: int = 5, mask_mode: str = "random"):
+        if mask_mode not in ("random", "visit_block"):
+            raise ValueError("mask_mode must be 'random' or 'visit_block'")
+        self.n_feat, self.mask_mode = n_feat, mask_mode
         self.lcs, self.scaler, self.mode = lcs, scaler, mode
         self.y = np.full(len(lcs), -1) if y is None else np.asarray(y)
         self.w = np.ones(len(lcs), np.float32) if w is None else np.asarray(w, np.float32)
@@ -90,14 +126,18 @@ class TokenDataset(Dataset):
         lc = self.lcs[i]
         n = min(len(lc), self.max_len)
         masked, shift = None, 0.0
-        if self.mode == "ssl_train":
-            masked = draw_mask(n, self.mask_ratio, self._rng)
-            shift = float(self._rng.uniform(-self.anchor_jitter, self.anchor_jitter))
-        elif self.mode == "ssl_eval":
-            masked = draw_mask(n, self.mask_ratio, np.random.default_rng(int(lc.snid) % (2 ** 32) + self.seed))
+        if self.mode in ("ssl_train", "ssl_eval"):
+            rng = self._rng if self.mode == "ssl_train" else np.random.default_rng(int(lc.snid) % (2 ** 32) + self.seed)
+            if self.mask_mode == "visit_block":
+                keep = crop_indices(lc.mjd, lc.flux, lc.fluxerr, self.max_len)
+                masked = draw_visit_block_mask(lc.mjd[keep], self.mask_ratio, rng)
+            else:
+                masked = draw_mask(n, self.mask_ratio, rng)
+            if self.mode == "ssl_train":
+                shift = float(self._rng.uniform(-self.anchor_jitter, self.anchor_jitter))
         elif self.mode == "sup_train":
             shift = float(self._rng.uniform(-self.anchor_jitter, self.anchor_jitter))
-        return make_item(lc, self.scaler, masked, shift, self.max_len, int(self.y[i]), float(self.w[i]))
+        return make_item(lc, self.scaler, masked, shift, self.max_len, int(self.y[i]), float(self.w[i]), self.n_feat)
 
 
 def worker_init(worker_id: int) -> None:
@@ -111,7 +151,7 @@ def collate_tokens(items: list[dict]) -> dict:
     L = max(1, max(it["n"] for it in items))
     out = {
         "dt": torch.zeros(B, L), "band": torch.full((B, L), PAD_BAND, dtype=torch.long),
-        "u": torch.zeros(B, L, 5), "valid": torch.zeros(B, L, dtype=torch.bool),
+        "u": torch.zeros(B, L, items[0]["u"].shape[1]), "valid": torch.zeros(B, L, dtype=torch.bool),
         "masked": torch.zeros(B, L, dtype=torch.bool),
         "gobs": torch.from_numpy(np.stack([it["gobs"] for it in items])).float(),
         "y": torch.tensor([it["y"] for it in items], dtype=torch.long),
@@ -170,7 +210,7 @@ def reconstruction_error(model, lcs, scaler, device=None, mask_ratio=0.3, batch_
 
 def pretrain(train_lcs: list[LightCurve], holdout_lcs: list[LightCurve], scaler: StandardScalerNP,
              tcfg: TransformerConfig | None = None, cfg: SSLConfig | None = None, device=None, seed: int = 42,
-             verbose: bool = True, log_every: int = 1) -> tuple[MaskedLightCurveTransformer, dict]:
+             verbose: bool = True, log_every: int = 1, mask_mode: str = "random") -> tuple[MaskedLightCurveTransformer, dict]:
     tcfg, cfg = tcfg or TransformerConfig(), cfg or SSLConfig()
     device = device or get_device()
     torch.manual_seed(seed)
@@ -178,8 +218,9 @@ def pretrain(train_lcs: list[LightCurve], holdout_lcs: list[LightCurve], scaler:
     holdout_lcs = [lc for lc in holdout_lcs if len(lc) >= 3]
     model = MaskedLightCurveTransformer(**asdict(tcfg)).to(device)
     tr = TokenDataset(train_lcs, scaler, "ssl_train", mask_ratio=cfg.mask_ratio, anchor_jitter=cfg.anchor_jitter_days,
-                      max_len=tcfg.max_len, seed=seed)
-    ho = TokenDataset(holdout_lcs, scaler, "ssl_eval", mask_ratio=cfg.mask_ratio, max_len=tcfg.max_len, seed=seed)
+                      max_len=tcfg.max_len, seed=seed, n_feat=tcfg.n_feat, mask_mode=mask_mode)
+    ho = TokenDataset(holdout_lcs, scaler, "ssl_eval", mask_ratio=cfg.mask_ratio, max_len=tcfg.max_len, seed=seed,
+                      n_feat=tcfg.n_feat, mask_mode=mask_mode)
     nw = cfg.num_workers if device.type == "cuda" else 0
     g = torch.Generator().manual_seed(seed)
     dl = DataLoader(tr, batch_size=cfg.batch_size, shuffle=True, collate_fn=collate_tokens, num_workers=nw,

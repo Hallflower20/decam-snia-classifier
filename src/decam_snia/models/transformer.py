@@ -60,7 +60,8 @@ class MaskedLightCurveTransformer(nn.Module):
     def __init__(self, d_model: int = 128, n_heads: int = 4, n_layers: int = 4, dim_ff: int = 512,
                  dropout: float = 0.1, n_freq: int = 16, p_min: float = 0.5, p_max: float = 500.0,
                  n_feat: int = 5, n_gobs: int = 12, d_latent: int = 64, num_classes: int = 2,
-                 use_global_scale: bool = True, head_dropout: float = 0.2, **_):
+                 use_global_scale: bool = True, head_dropout: float = 0.2, band_pool: bool = False,
+                 band_fallback: bool = False, **_):
         super().__init__()
         self.d_model, self.d_latent, self.num_classes = d_model, d_latent, num_classes
         self.use_global_scale = use_global_scale
@@ -78,7 +79,18 @@ class MaskedLightCurveTransformer(nn.Module):
         self.final_norm = nn.LayerNorm(d_model)
         self.recon_head = nn.Sequential(nn.Linear(d_model, d_model), nn.GELU(), nn.Linear(d_model, 2))
         self.attn_pool = AttnPool(d_model, 64)
-        self.W_lat = nn.Linear(3 * d_model, d_latent)
+        self.band_pool = band_pool
+        if band_pool:  # per-band attention heads preserve colors / secondary i,z bumps
+            self.band_pools = nn.ModuleList([AttnPool(d_model, 64) for _ in range(4)])
+        self.W_lat = nn.Linear((7 if band_pool else 3) * d_model, d_latent)
+        # Round 2: empty-band pooled slots fall back to the global attention summary (instead of
+        # zeros) and a 4-d ``band_present`` flag enters the latent through ``W_bp``. Off by default,
+        # so Round 1 checkpoints / shapes are unchanged (``W_bp`` is a new, zero-initialized layer).
+        self.band_fallback = bool(band_fallback and band_pool)
+        if self.band_fallback:
+            self.W_bp = nn.Linear(4, d_latent)
+            nn.init.zeros_(self.W_bp.weight)
+            nn.init.zeros_(self.W_bp.bias)
         self.lat_norm = nn.LayerNorm(d_latent)
         self.head_dropout = nn.Dropout(head_dropout)
         self.cls_head = nn.Linear(d_latent, num_classes)
@@ -113,16 +125,31 @@ class MaskedLightCurveTransformer(nn.Module):
         return out[..., 0], out[..., 1]
 
     # ------------------------------------------------------------------ latent z + classifier
-    def _latent(self, h_cls, H, valid) -> tuple[torch.Tensor, torch.Tensor]:
+    def _latent(self, h_cls, H, valid, band=None) -> tuple[torch.Tensor, torch.Tensor]:
         h_attn, alpha = self.attn_pool(H, valid)
         m = valid.unsqueeze(-1).to(H.dtype)
         h_mean = (H * m).sum(1) / m.sum(1).clamp_min(1.0)
-        z = self.lat_norm(self.W_lat(torch.cat([h_cls, h_attn, h_mean], -1)))
+        parts = [h_cls, h_attn, h_mean]
+        present = []
+        if self.band_pool:
+            for b, pool in enumerate(self.band_pools):
+                vb = valid & (band == b)
+                hb, _ = pool(H, vb)
+                has = vb.any(1, keepdim=True).to(H.dtype)
+                present.append(has)
+                if self.band_fallback:
+                    parts.append(hb * has + h_attn * (1 - has))
+                else:
+                    parts.append(hb * has)
+        lat = self.W_lat(torch.cat(parts, -1))
+        if self.band_fallback:
+            lat = lat + self.W_bp(torch.cat(present, -1).to(lat.dtype))
+        z = self.lat_norm(lat)
         return z, alpha
 
     def encode_latent(self, batch: dict, return_attn: bool = False):
         h_cls, H = self.encode(batch)
-        z, alpha = self._latent(h_cls, H, batch["valid"])
+        z, alpha = self._latent(h_cls, H, batch["valid"], batch.get("band"))
         z = z.float()
         return (z, alpha) if return_attn else z
 
@@ -168,11 +195,16 @@ class MaskedLightCurveTransformer(nn.Module):
         return maps
 
     def backbone_parameters(self):
-        head = set(id(p) for m in (self.attn_pool, self.W_lat, self.lat_norm, self.cls_head) for p in m.parameters())
+        head = set(id(p) for p in self.head_parameters())
         return [p for p in self.parameters() if id(p) not in head]
 
     def head_parameters(self):
-        return [p for m in (self.attn_pool, self.W_lat, self.lat_norm, self.cls_head) for p in m.parameters()]
+        mods = [self.attn_pool, self.W_lat, self.lat_norm, self.cls_head]
+        if self.band_pool:
+            mods.append(self.band_pools)
+        if self.band_fallback:
+            mods.append(self.W_bp)
+        return [p for m in mods for p in m.parameters()]
 
 
 def ssl_loss(f_hat: torch.Tensor, s_hat: torch.Tensor, target: torch.Tensor, target_err: torch.Tensor,

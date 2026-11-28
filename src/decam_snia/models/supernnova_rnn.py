@@ -132,3 +132,39 @@ class SuperNNovaMCDropoutRNN(nn.Module):
         finally:
             self.set_mc(False)
         return predictive_summary(probs)
+
+
+class AttnSuperNNovaRNN(nn.Module):
+    """Round 1 BiGRU: 2-layer bidirectional GRU → [additive attention pool ‖ masked mean ‖ last step]
+    → MLP head. Static per-object context (global ``log10 s_lc``, optional photometric host vector)
+    is broadcast to every step by the caller, so the recurrent state can condition on it.
+    """
+
+    def __init__(self, input_dim: int = 15, hidden_dim: int = 64, num_layers: int = 2, num_classes: int = 4,
+                 dropout: float = 0.2, rnn_type: str = "gru"):
+        super().__init__()
+        self.num_classes = num_classes
+        self.rnn = _rnn_cls(rnn_type)(input_dim, hidden_dim, num_layers=num_layers, batch_first=True,
+                                      bidirectional=True, dropout=dropout if num_layers > 1 else 0.0)
+        d = 2 * hidden_dim
+        self.att_W = nn.Linear(d, 64)
+        self.att_v = nn.Linear(64, 1, bias=False)
+        self.drop = nn.Dropout(dropout)
+        self.head = nn.Sequential(nn.Linear(3 * d, d), nn.GELU(), nn.Dropout(dropout), nn.Linear(d, num_classes))
+
+    def encode(self, x: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
+        L = x.shape[1]
+        packed = pack_padded_sequence(x, lengths.clamp_min(1).cpu(), batch_first=True, enforce_sorted=False)
+        out, _ = self.rnn(packed)
+        h, _ = pad_packed_sequence(out, batch_first=True, total_length=L)
+        mask = length_mask(lengths, L)
+        a = self.att_v(torch.tanh(self.att_W(h))).squeeze(-1).float().masked_fill(~mask, float("-inf"))
+        alpha = torch.nan_to_num(torch.softmax(a, -1), nan=0.0).unsqueeze(-1).to(h.dtype)
+        h_att = (alpha * h).sum(1)
+        h_mean = masked_mean(h, mask)
+        idx = (lengths.clamp_min(1) - 1).view(-1, 1, 1).expand(-1, 1, h.shape[-1])
+        h_last = h.gather(1, idx).squeeze(1)
+        return self.drop(torch.cat([h_att, h_mean, h_last], -1))
+
+    def forward(self, x: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
+        return self.head(self.encode(x, lengths))
