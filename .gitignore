@@ -1,0 +1,29 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Downloaded DES data, processed tables, and model artifacts
+/data/
+/artifacts/
+*.fits
+*.fits.gz
+*.parquet
+*.pt
+*.pth
+*.h5
+*.hdf5
+*.npz
+
+# OS / editor
+.DS_Store
+*.swp
+*.log

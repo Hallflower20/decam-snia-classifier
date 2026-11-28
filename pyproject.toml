@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decam_snia"
+version = "0.1.0"
+description = "Semi-supervised photometric SN Ia classification on DECam / DES-SN5YR light curves"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Audrey Cole" },
+    { name = "Xander Hall" },
+    { name = "Daryna Yushchenko" },
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pandas>=2.1",
+    "pyarrow>=14.0",
+    "astropy>=6.0",
+    "torch>=2.2",
+    "scikit-learn>=1.4",
+    "xgboost>=2.1",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+    "requests>=2.31",
+    "tqdm>=4.66",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "nbformat", "nbclient", "nbconvert", "jupyter_core", "ipykernel", "ipywidgets"]
+shap = ["shap>=0.45"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: tests that validate real built outputs in data/processed/ (skipped when absent)",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
