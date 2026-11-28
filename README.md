@@ -89,8 +89,7 @@ The curriculum has **two tiers**, generated from one spec (`scripts/curriculum/n
 
 | tier | location | state |
 |---|---|---|
-| **Student assignments** | `notebooks/0X_*.ipynb` | mostly empty and **unexecuted**. Every exercise has guidance (why it matters, LaTeX equations, tensor/DataFrame shapes, pitfalls), a scaffold with `# === YOUR CODE HERE ===` / `raise NotImplementedError`, a collapsible hint, and an `assert` self-check that prints `✓ Exercise X.Y passed!` |
-| **Answer key** | `notebooks/solutions/0X_*_solution.ipynb` | fully solved and **executed end-to-end** (inline plots, every self-check passed). Core ML is written out in PyTorch / NumPy / XGBoost in the cells; nothing is hidden behind `decam_snia.models` imports |
+| **Parts to complete** | `notebooks/0X_*.ipynb` | mostly empty and **unexecuted**. Every exercise has guidance (why it matters, LaTeX equations, tensor/DataFrame shapes, pitfalls), a scaffold with `# === YOUR CODE HERE ===` / `raise NotImplementedError`, a collapsible hint, and an `assert` self-check that prints `✓ Exercise X.Y passed!` |
 
 | # | exercises (4 per notebook) |
 |---|---|
