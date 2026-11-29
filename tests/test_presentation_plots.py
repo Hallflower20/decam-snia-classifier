@@ -16,7 +16,6 @@ OUT = ROOT / "figures" / "presentation"
 NAMES = [
     "01_lightcurves_and_2d_gp_fit",
     "02_recreation_roc_and_pr",
-    "02b_recreation_loglog_roc",
     "03_recreation_early_epoch_and_ssl_ood",
     "04_21ch_gp_colors_and_slopes",
     "05_round1_to_4_progression",
