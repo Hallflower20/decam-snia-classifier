@@ -16,6 +16,7 @@ All models below are trained **only** on the Zenodo 3265189 SuperNNova DES simul
 * Best Ia-vs-CC transfer: GPResNet21_sim (0.9805); highest sim OOF ROC-AUC: M11_sim (0.99886).
 * Sim OOF AUC is not a proxy for real-data performance: every model scores ≥ 0.969 on the 1.98M-row OOF set, but real All-Spec AUC ranges 0.633–0.985.
 * The step-sequence SuperNNova recreations transfer worst (real All-Spec M1_sim 0.804, M2_sim 0.785, M3_sim 0.827), consistent with the sim-vs-real cadence shift below; the GP-grid models, which resample onto a fixed phase grid, keep most of their sim performance.
+* Follow-up root-cause audit (`docs/DES_GAP_INVESTIGATION.md`): Zenodo 3265189 sims cover only rest-frame `[−18, +70] d` single-season, whereas DES crops real light curves to `[−30, +100] d` before `PROB_SNN`. Cropping real DES inputs to the sim support at inference time—using the exact saved 5-fold checkpoints with zero retraining—lifts `M6_sim` `0.6330 → 0.9748`, `M5_sim` `0.6887 → 0.9780`, `GPPatch_sim` `0.9750 → 0.9866`, `GPBiGRU_sim` `0.9827 → 0.9892`, and `M10_sim` `0.9828 → 0.9893` (Test `0.9869` vs. DES `PROB_SNN` `0.9837`; paired 95% CI vs. `PROB_SNN` spans 0).
 
 ## Training budget, design notes and deviations
 
