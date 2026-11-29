@@ -308,6 +308,44 @@ def fig_01():
 
 
 # ------------------------------------------------------------------ 02 recreation ROC & PR (M1-M7)
+def _plot_loglog_roc(ax, split: str, mids, title: str, leg_title: str, ncol: int = 1):
+    """Plot False Negative Rate (1 - TPR) vs. FPR on log-log axes with finite-sample 0.5/N floors."""
+    A = track_a(split)
+    npos, nneg = int((A["y"] == 1).sum()), int((A["y"] == 0).sum())
+    x_floor, y_floor = 0.5 / nneg, 0.5 / npos
+    ax.axvline(1.0 / nneg, color="#bbbbbb", ls=":", lw=1.0, zorder=1)
+    ax.axhline(1.0 / npos, color="#bbbbbb", ls=":", lw=1.0, zorder=1)
+    for mid in mids:
+        y, p = scores(mid, split)
+        m = MODELS[mid]
+        ls = "--" if mid == "DES" else ((0, (4, 1.6)) if (len(mids) > 7 and mid in ("M1", "M6")) else "-")
+        fpr, tpr, _ = roc_curve(y, p, drop_intermediate=False)
+        fnr = 1.0 - tpr
+        fx, fy = np.where(fpr > 0, fpr, x_floor), np.where(fnr > 0, fnr, y_floor)
+        auc = roc_auc_score(y, p)
+        ax.plot(fx, fy, color=m["color"], ls=ls, lw=LW, drawstyle="steps-post",
+                label=f"{SHORT.get(mid, m['label'])}  {auc:.3f}", zorder=3)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    if split == "train":
+        xticks = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
+        yticks = [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
+        ax.set_xlim(0.0038, 1.35)
+        ax.set_ylim(0.0016, 5.6)
+    else:
+        xticks = [0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
+        yticks = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
+        ax.set_xlim(0.018, 1.30)
+        ax.set_ylim(0.0075, 4.4)
+    for axis, ticks in ((ax.xaxis, xticks), (ax.yaxis, yticks)):
+        axis.set_major_locator(matplotlib.ticker.FixedLocator(ticks))
+        axis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+        axis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    style_presentation_ax(ax, "False Positive Rate (log scale)", "False Negative Rate [1 − TPR] (log scale)", title)
+    styled_legend(ax, loc="upper center", ncol=3, columnspacing=0.65, handlelength=1.4, handletextpad=0.4,
+                  title=leg_title, title_fontsize=9.2, fontsize=7.9)
+
+
 def fig_02():
     fig, (a, b) = new_fig((12.2, 5.0))
     for mid in ("M1", "M2", "M3", "M4", "M6", "M7", "DES"):
@@ -328,6 +366,15 @@ def fig_02():
     style_presentation_ax(b, "Recall (Efficiency)", "Precision (Purity)", "Recreation (M1–M7): Test PR")
     styled_legend(a, loc="lower right", title="Test ROC-AUC", title_fontsize=10)
     styled_legend(b, loc="lower center", bbox_to_anchor=(0.55, 0.02), title="Avg. Precision", title_fontsize=10)
+    fig.tight_layout(w_pad=2.2)
+    return fig
+
+
+def fig_02b():
+    fig, (a, b) = new_fig((12.8, 5.2))
+    mids = ("M1", "M2", "M3", "M4", "M6", "M7", "DES")
+    _plot_loglog_roc(a, "train", mids, "Recreation (M1–M7): OOF Log–Log ROC", "OOF ROC-AUC")
+    _plot_loglog_roc(b, "test", mids, "Recreation (M1–M7): Test Log–Log ROC", "Test ROC-AUC")
     fig.tight_layout(w_pad=2.2)
     return fig
 
@@ -535,6 +582,15 @@ def fig_07():
     fig, (a, b) = new_fig((12.4, 5.1))
     _plot_full_roc(a, "train", "5-Fold Train OOF ROC (n=356)", "OOF ROC-AUC")
     _plot_full_roc(b, "test", "Locked Test ROC (n=76)", "Test ROC-AUC")
+    fig.tight_layout(w_pad=2.2)
+    return fig
+
+
+def fig_07b():
+    fig, (a, b) = new_fig((12.8, 5.3))
+    mids = ("M1", "M6", "DES", "M8", "M9", "M10", "M11", "GPP_pa", "GPP_dm")
+    _plot_loglog_roc(a, "train", mids, "5-Fold Train OOF Log–Log ROC (n=356)", "OOF ROC-AUC")
+    _plot_loglog_roc(b, "test", mids, "Locked Test Log–Log ROC (n=76)", "Test ROC-AUC")
     fig.tight_layout(w_pad=2.2)
     return fig
 
@@ -765,11 +821,13 @@ def fig_11():
 FIGURES = {
     "01_lightcurves_and_2d_gp_fit": fig_01,
     "02_recreation_roc_and_pr": fig_02,
+    "02b_recreation_loglog_roc": fig_02b,
     "03_recreation_early_epoch_and_ssl_ood": fig_03,
     "04_21ch_gp_colors_and_slopes": fig_04,
     "05_round1_to_4_progression": fig_05,
     "06_gp_neural_architectures_and_generalization": fig_06,
     "07_new_models_oof_and_test_roc": fig_07,
+    "07b_new_models_loglog_roc": fig_07b,
     "08_new_models_high_purity_roc_and_pr": fig_08,
     "09_benchmark_forest_and_delta_des": fig_09,
     "10_new_models_calibration_and_field_depth": fig_10,

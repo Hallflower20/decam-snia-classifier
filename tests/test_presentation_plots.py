@@ -16,11 +16,13 @@ OUT = ROOT / "figures" / "presentation"
 NAMES = [
     "01_lightcurves_and_2d_gp_fit",
     "02_recreation_roc_and_pr",
+    "02b_recreation_loglog_roc",
     "03_recreation_early_epoch_and_ssl_ood",
     "04_21ch_gp_colors_and_slopes",
     "05_round1_to_4_progression",
     "06_gp_neural_architectures_and_generalization",
     "07_new_models_oof_and_test_roc",
+    "07b_new_models_loglog_roc",
     "08_new_models_high_purity_roc_and_pr",
     "09_benchmark_forest_and_delta_des",
     "10_new_models_calibration_and_field_depth",
