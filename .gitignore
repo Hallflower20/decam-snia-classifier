@@ -22,6 +22,8 @@ build/
 *.h5
 *.hdf5
 *.npz
+# committed compact Zenodo 3265189 real-DES predictions (figures 12-14 render from it on a fresh clone)
+!docs/zenodo_3265189_real_des_spec_preds.parquet
 
 # OS / editor
 .DS_Store

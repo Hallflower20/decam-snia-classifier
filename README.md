@@ -141,6 +141,14 @@ fold-decoupled calibration. All M8–M11 point estimates beat DES `PROB_SNN` on 
 (n = 75), so the defensible claim is *parity-or-better*. On Train OOF (n = 355) the M8, M9 and M11 gains are
 significant (CI lower bound ≥ 0). Full analysis (early-epoch, Track B, OOD, host-z, sim→real, caveats): `docs/PROJECT_REPORT_GUIDE.md`.
 
+**Sim-only benchmark (Zenodo 3265189, 1,983,213 simulated DES light curves, strict 5-fold).** All model families
+were retrained on the SuperNNova DES simulations alone and scored on the real spectroscopic sample (no real light
+curve used for fitting, scaling, early stopping or calibration). The cadence-invariant GP-grid networks transfer best:
+`GPResNet1D_21ch` reaches real All-Spec ROC-AUC 0.985 (N = 508; Ia vs CC 0.981, N = 436), vs. DES `PROB_SNN`
+0.990. The step-sequence SuperNNova recreations (0.78–0.83) and the SSL-pretrained Transformers (0.63–0.69) keep
+≥ 0.97 sim OOF AUC but collapse on real data because of a sim-vs-real cadence shift. Details, caveats and
+reproduction: `docs/ZENODO_3265189_BENCHMARK.md`; figures `figures/presentation/12–14_*`.
+
 ## 5. Notebooks to be done:
 
 The curriculum has **two tiers**, generated from one spec (`scripts/curriculum/nb0*.py`) so they stay aligned 1-to-1

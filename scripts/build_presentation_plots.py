@@ -1,10 +1,12 @@
 """Slide-ready presentation figure suite (PNG @ 300 dpi + vector PDF) for the DES-SN5YR SN Ia classifier.
 
-Organized into Baseline Data & Recreation (01-03) and the >0.99 ROC-AUC Rounds 1-4 GP-Grid Neural
+Organized into Baseline Data & Recreation (01-03), the >0.99 ROC-AUC Rounds 1-4 GP-Grid Neural
 & Sim-to-Real Models (04-11: M8-M11 and GPResNet1D_21ch / GPPatchTransformer / GPBiGRUAttn) vs. DES
-``PROB_SNNTRAINV19_z``. Reads only cached artifacts; nothing is retrained.
+``PROB_SNNTRAINV19_z``, and the Zenodo 3265189 sim-only 5-fold suite evaluated on real DES spectroscopy
+(12-14; rendered from the committed ``docs/zenodo_3265189_*`` files). Reads only cached artifacts; nothing
+is retrained.
 
-    .venv/bin/python scripts/build_presentation_plots.py
+    .venv/bin/python scripts/build_presentation_plots.py [--only 12 13 14]
 
 Every panel goes through :func:`style_presentation_ax` and every legend through :func:`styled_legend`,
 and every figure is verified by :func:`check_figure` before it is saved.
@@ -309,10 +311,10 @@ def fig_01():
 
 # ------------------------------------------------------------------ 02 recreation ROC & PR (M1-M7)
 def _plot_loglog_roc(ax, split: str, mids, title: str, leg_title: str):
-    """Plot standard True Positive Rate vs. False Positive Rate on log-log axes."""
+    """Plot linear True Positive Rate vs. log-scaled False Positive Rate (semi-log ROC)."""
     A = track_a(split)
-    npos, nneg = int((A["y"] == 1).sum()), int((A["y"] == 0).sum())
-    x_floor, y_floor = 0.5 / nneg, 0.5 / npos
+    nneg = int((A["y"] == 0).sum())
+    x_floor = 0.5 / nneg
     ax.axvline(1.0 / nneg, color="#bbbbbb", ls=":", lw=1.0, zorder=1)
     xs_diag = np.geomspace(x_floor, 1.0, 200)
     ax.plot(xs_diag, xs_diag, color="#999999", ls=":", lw=1.0, zorder=1)
@@ -323,27 +325,26 @@ def _plot_loglog_roc(ax, split: str, mids, title: str, leg_title: str):
         fpr, tpr, _ = roc_curve(y, p, drop_intermediate=False)
         if len(fpr) > 1 and fpr[0] == 0.0 and tpr[0] == 0.0 and fpr[1] == 0.0 and tpr[1] > 0.0:
             fpr, tpr = fpr[1:], tpr[1:]
-        fx, fy = np.where(fpr > 0, fpr, x_floor), np.where(tpr > 0, tpr, y_floor)
+        fx = np.where(fpr > 0, fpr, x_floor)
         auc = roc_auc_score(y, p)
-        ax.plot(fx, fy, color=m["color"], ls=ls, lw=LW, drawstyle="steps-post",
+        ax.plot(fx, tpr, color=m["color"], ls=ls, lw=LW, drawstyle="steps-post",
                 label=f"{SHORT[mid]}  {auc:.3f}", zorder=3)
     ax.set_xscale("log")
-    ax.set_yscale("log")
     if split == "train":
         xticks = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
-        yticks = [0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+        yticks = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
         ax.set_xlim(0.0038, 1.15)
-        ax.set_ylim(0.14, 1.008)
+        ax.set_ylim(0.0, 1.02)
     else:
         xticks = [0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
-        yticks = [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 1.0]
+        yticks = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
         ax.set_xlim(0.018, 1.15)
-        ax.set_ylim(0.50, 1.006)
-    for axis, ticks in ((ax.xaxis, xticks), (ax.yaxis, yticks)):
-        axis.set_major_locator(matplotlib.ticker.FixedLocator(ticks))
-        axis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
-        axis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-    style_presentation_ax(ax, "False Positive Rate (log scale)", "True Positive Rate (log scale)", title)
+        ax.set_ylim(0.50, 1.01)
+    ax.xaxis.set_major_locator(matplotlib.ticker.FixedLocator(xticks))
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_yticks(yticks, [f"{v:g}" for v in yticks])
+    style_presentation_ax(ax, "False Positive Rate (log scale)", "True Positive Rate", title)
     styled_legend(ax, loc="lower right", ncol=2, columnspacing=0.8, handlelength=1.7,
                   title=leg_title, title_fontsize=9.5, fontsize=8.5)
 
@@ -582,8 +583,8 @@ def fig_07():
 def fig_07b():
     fig, (a, b) = new_fig((12.8, 5.2))
     mids = ("M1", "DES", "M8", "M9", "M10", "M11", "GPP_pa", "GPP_dm")
-    _plot_loglog_roc(a, "train", mids, "5-Fold Train OOF Log–Log ROC (n=356)", "OOF ROC-AUC")
-    _plot_loglog_roc(b, "test", mids, "Locked Test Log–Log ROC (n=76)", "Test ROC-AUC")
+    _plot_loglog_roc(a, "train", mids, "5-Fold Train OOF Semi-Log ROC (n=356)", "OOF ROC-AUC")
+    _plot_loglog_roc(b, "test", mids, "Locked Test Semi-Log ROC (n=76)", "Test ROC-AUC")
     fig.tight_layout(w_pad=2.2)
     return fig
 
@@ -810,6 +811,259 @@ def fig_11():
     return fig
 
 
+# ===================================================== 12-14 Zenodo 3265189 sim-only 5-fold suite
+ZEN_SUMMARY = ROOT / "docs" / "zenodo_3265189_summary.json"
+ZEN_PREDS = ROOT / "docs" / "zenodo_3265189_real_des_spec_preds.parquet"
+#: Zenodo sim-only models (key, short label, color, marker); Okabe-Ito-like hues per family
+ZEN = {
+    "M1s": ("z32_snn_baseline_phot", "M1_sim SNN", "#0072B2", "o"),
+    "M2s": ("z32_snn_mcdropout_phot", "M2_sim MC-Drop", "#56B4E9", "o"),
+    "M3s": ("z32_snn_bbb_phot", "M3_sim BBB", "#CC79A7", "o"),
+    "M1zs": ("z32_snn_baseline_hostz", "M1_sim +host-z", "#004C7A", "o"),
+    "M4s": ("z32_tfx_scratch_xgb", "M4_sim Scratch TF", "#E69F00", "s"),
+    "M5s": ("z32_tfx_pretrained_linear", "M5_sim SSL TF+Lin", "#999999", "s"),
+    "M6s": ("z32_tfx_pretrained_xgb", "M6_sim SSL TF+XGB", "#009E73", "s"),
+    "M7s": ("z32_tab_xgb", "M7_sim Tabular", "#D55E00", "s"),
+    "GPRs": ("z32_gp_resnet21_phot", "GPResNet21_sim", "#882255", "D"),
+    "GPPs": ("z32_gp_patch_tfm_phot", "GPPatch_sim", "#AA7700", "D"),
+    "GPBs": ("z32_gp_bigru_phot", "GPBiGRU_sim", "#44AA99", "D"),
+    "GBs": ("z32_gp_gbdt_phot", "GP-GBDT_sim", "#117733", "D"),
+    "M10s": ("z32_blend_gp_neural_3arch_phot", "M10_sim GP-Neural", "#CC3311", "D"),
+    "M8s": ("z32_blend_gp_hybrid_phot", "M8_sim Hybrid", "#332288", "D"),
+    "M11s": ("z32_blend_gp_hybrid_hostz", "M11_sim +host-z", "#EE3377", "D"),
+}
+ZEN_FAMILY_ORDER = ["M1s", "M2s", "M3s", "M1zs", "M4s", "M5s", "M6s", "M7s", "GPRs", "GPPs", "GPBs", "GBs",
+                    "M10s", "M8s", "M11s"]
+REAL_ADAPTED = {"M8": ("ref_M8", "M8 real-adapted"), "M10": ("ref_M10", "M10* real-adapted"),
+                "M11": ("ref_M11", "M11 real-adapted"), "GPPatch": ("ref_GPPatch", "GPPatch real-adapted")}
+
+
+@lru_cache(None)
+def zen_summary() -> dict:
+    return json.loads(ZEN_SUMMARY.read_text())
+
+
+@lru_cache(None)
+def zen_preds() -> pd.DataFrame:
+    return pd.read_parquet(ZEN_PREDS)
+
+
+def _zen_present(ids):
+    S = zen_summary()["models"]
+    return [i for i in ids if ZEN[i][0] in S]
+
+
+def zen_top_gp() -> str:
+    """Zenodo GP-grid family member with the best real All-Spec ROC-AUC (phot-only)."""
+    S = zen_summary()["models"]
+    cand = [i for i in ("GPRs", "GPPs", "GPBs", "GBs", "M10s", "M8s") if ZEN[i][0] in S]
+    return max(cand, key=lambda i: S[ZEN[i][0]]["real"]["all_spec"]["roc_auc"])
+
+
+def _zen_scores(col: str, mask=None):
+    P = zen_preds()
+    if mask is not None:
+        P = P[mask(P)]
+    y, p = P["y"].to_numpy(int), P[col].to_numpy(float)
+    ok = np.isfinite(p)
+    return y[ok], p[ok]
+
+
+def fig_12():
+    S = zen_summary()
+    fig, (a, b) = new_fig((13.4, 6.0))
+    ids = _zen_present(ZEN_FAMILY_ORDER)
+    yy = np.arange(len(ids))[::-1]
+    specs = (("oof", None, "Sim OOF (N≈1.98M)", "o", "#222222", 0.24),
+             ("real", "sn_only_ia_vs_cc", "Real Ia vs CC (N=436)", "s", "#0072B2", 0.0),
+             ("real", "all_spec", "Real All-Spec (N=508)", "D", "#D55E00", -0.24))
+    for blk, sub, lab, mk, c, dy in specs:
+        v = [S["models"][ZEN[i][0]][blk]["roc_auc"] if sub is None else S["models"][ZEN[i][0]][blk][sub]["roc_auc"]
+             for i in ids]
+        a.plot(v, yy + dy, ls="none", marker=mk, ms=7.6, color=c, mec="white", mew=0.8, label=lab, zorder=3)
+    for y, i in zip(yy, ids):
+        m = S["models"][ZEN[i][0]]
+        a.plot([m["real"]["all_spec"]["roc_auc"], m["oof"]["roc_auc"]], [y, y], color="#cccccc", lw=1.0, zorder=1)
+    des = S["des_prob_snn"]
+    a.axvline(des["all_spec"]["roc_auc"], color=SPINE_COLOR, ls="--", lw=1.4,
+              label=f"DES All-Spec ({des['all_spec']['roc_auc']:.3f})")
+    a.set_yticks(yy, [ZEN[i][1] for i in ids], fontsize=9.6)
+    a.set_ylim(-0.7, len(ids) - 0.3)
+    lo = min(min(min(S["models"][ZEN[i][0]]["real"]["all_spec"]["roc_auc"],
+                     S["models"][ZEN[i][0]]["real"]["sn_only_ia_vs_cc"]["roc_auc"]) for i in ids), des["all_spec"]["roc_auc"])
+    a.set_xlim(max(0.0, np.floor((lo - 0.02) * 20) / 20), 1.004)
+    style_presentation_ax(a, "ROC-AUC", "Zenodo 3265189 Model", "Sim OOF vs. Real DES Spectroscopic")
+    styled_legend(a, loc="lower left", fontsize=8.8)
+
+    t_ids = _zen_present(["M1s", "M6s", "M7s", "GPPs", "M10s", "M8s", "M11s"])
+    rows = [(ZEN[i][1], S["models"][ZEN[i][0]]["real"]["test"], ZEN[i][2], "Sim-only") for i in t_ids]
+    rows.append(("DES PROB_SNN", des["test"], "#222222", "DES"))
+    for mid, (col, lab) in REAL_ADAPTED.items():
+        ref = S["reference_real_adapted"].get(mid)
+        if ref:
+            rows.append((lab, ref["test"], MODELS.get(mid if mid != "GPPatch" else "GPP_lc", {}).get("color", "#777777"),
+                         "Real-adapted"))
+    yb = np.arange(len(rows))[::-1]
+    mk = {"Sim-only": ("o", True), "DES": ("s", False), "Real-adapted": ("D", False)}
+    lo_b = min(min(r[1]["roc_auc"], (r[1].get("roc_auc_ci95") or [1, 1])[0]) for r in rows)
+    x0 = max(0.0, np.floor((lo_b - 0.06) * 50) / 50)
+    for y, (lab, r, c, cat) in zip(yb, rows):
+        ci = r.get("roc_auc_ci95")
+        if ci:
+            b.plot(ci, [y, y], color=c, lw=2.2, solid_capstyle="round", zorder=2)
+        m_, filled = mk[cat]
+        b.plot(r["roc_auc"], y, marker=m_, ms=9, mew=2.0, mec=c, mfc=c if filled else "white", ls="none", zorder=3)
+        b.text(1.0 + 0.012 * max(1.0 - x0, 0.1) / 0.1, y, f"{r['roc_auc']:.3f}", va="center", ha="left", fontsize=9.4,
+               fontweight="bold", color=c)
+    if any(r[3] == "Sim-only" for r in rows) and any(r[3] != "Sim-only" for r in rows):
+        b.axhline(yb[len([r for r in rows if r[3] == "Sim-only"])] + 0.5, color="#999999", lw=0.9, ls="-")
+    b.set_yticks(yb, [r[0] for r in rows], fontsize=9.6)
+    b.set_ylim(-0.7, len(rows) - 0.3)
+    step = 0.02 if 1.0 - x0 <= 0.12 else (0.05 if 1.0 - x0 <= 0.35 else 0.1)
+    x0 = np.floor(x0 / step) * step
+    b.set_xlim(x0, 1.0 + 0.16 * (1.0 - x0))
+    b.xaxis.set_major_locator(matplotlib.ticker.FixedLocator(np.round(np.arange(x0, 1.0001, step), 2)))
+    style_presentation_ax(b, f"Locked Test ROC-AUC [95% CI] (n={S['dataset']['n_test']})", "Model",
+                          "Locked Test: Sim-Only vs. Real-Adapted")
+    styled_legend(b, [Line2D([], [], marker="o", ls="none", ms=8, mfc="#555555", mec="#555555"),
+                      Line2D([], [], marker="s", ls="none", ms=8, mfc="white", mec="#222222", mew=2),
+                      Line2D([], [], marker="D", ls="none", ms=8, mfc="white", mec="#555555", mew=2)],
+                  ["Zenodo sim-only (5-fold)", "DES PROB_SNN", "Real-adapted (Track A)"], loc="lower left",
+                  fontsize=8.8)
+    fig.tight_layout(w_pad=2.0)
+    return fig
+
+
+ZEN_CURVE_POOL = ("GPRs", "GPPs", "GPBs", "GBs", "M10s", "M8s", "M11s", "M6s", "M4s", "M7s", "M1zs")
+
+
+def zen_curve_ids(max_new: int = 5) -> list[str]:
+    """ROC focus: the Zenodo models that beat M1_sim SuperNNova on real All-Spec AUC (best ``max_new``),
+    followed by the M1_sim SuperNNova baseline."""
+    S = zen_summary()["models"]
+    base = S[ZEN["M1s"][0]]["real"]["all_spec"]["roc_auc"]
+    better = [i for i in _zen_present(ZEN_CURVE_POOL) if S[ZEN[i][0]]["real"]["all_spec"]["roc_auc"] > base]
+    better = sorted(better, key=lambda i: -S[ZEN[i][0]]["real"]["all_spec"]["roc_auc"])[:max_new]
+    return better + ["M1s"]
+
+
+def _semilog_x_axis(ax, xticks, xlim, ylim, yticks):
+    ax.set_xscale("log")
+    ax.set_xlim(*xlim)
+    ax.set_ylim(*ylim)
+    ax.xaxis.set_major_locator(matplotlib.ticker.FixedLocator(xticks))
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_yticks(yticks, [f"{v:g}" for v in yticks])
+
+
+def fig_13():
+    """Left: smooth 5-fold OOF semi-log ROC on all 1.98M Zenodo sims (500-point log FPR grid 1e-4..1).
+    Right: the same models on the real DES spectroscopic sample (N=508) + DES PROB_SNN. Linear TPR."""
+    S = zen_summary()
+    fig, (a, b) = new_fig((14.6, 5.3))
+    ids = zen_curve_ids()
+    styles = {i: (ZEN[i][2], (0, (4, 1.6)) if i == "M1s" else "-") for i in ids}
+    grid = np.asarray(S["oof_roc_fpr_grid"])
+    a.plot(grid, grid, color="#999999", ls=":", lw=1.0, zorder=1)
+    for i in ids:
+        m = S["models"][ZEN[i][0]]
+        c, ls = styles[i]
+        a.plot(grid, m["oof_roc_curve_tpr"], color=c, ls=ls, lw=LW - 0.3, label=f"{ZEN[i][1]}  {m['oof']['roc_auc']:.4f}",
+               zorder=3)
+    _semilog_x_axis(a, [1e-4, 1e-3, 0.01, 0.1, 1.0], (1e-4, 1.15), (0.0, 1.01), [0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    style_presentation_ax(a, "False Positive Rate (log scale)", "True Positive Rate",
+                          f"Zenodo 5-Fold OOF Semi-Log ROC (N={S['dataset']['n_sims'] / 1e6:.2f}M)")
+    styled_legend(a, loc="lower right", title="Sim OOF ROC-AUC", title_fontsize=9.5, fontsize=8.6)
+
+    P = zen_preds()
+    nneg = int((P["y"] == 0).sum())
+    x_floor = 0.5 / nneg
+    curves = [(ZEN[i][0], ZEN[i][1], *styles[i]) for i in ids] + [("prob_snn_main", "DES PROB_SNN", "#222222", "--")]
+    b.axvline(1.0 / nneg, color="#bbbbbb", ls=":", lw=1.0, zorder=1)
+    xs_diag = np.geomspace(x_floor, 1.0, 200)
+    b.plot(xs_diag, xs_diag, color="#999999", ls=":", lw=1.0, zorder=1)
+    tpr_at_5pct = []
+    for col, lab, c, ls in curves:
+        y, p = _zen_scores(col)
+        fpr, tpr, _ = roc_curve(y, p, drop_intermediate=False)
+        auc = roc_auc_score(y, p)
+        tpr_at_5pct.append(float(tpr[np.searchsorted(fpr, 0.05, side="right") - 1]))
+        if len(fpr) > 1 and fpr[0] == 0.0 and tpr[0] == 0.0 and fpr[1] == 0.0 and tpr[1] > 0.0:
+            fpr, tpr = fpr[1:], tpr[1:]
+        b.plot(np.where(fpr > 0, fpr, x_floor), tpr, color=c, ls=ls, lw=LW - 0.3, drawstyle="steps-post",
+               label=f"{lab}  {auc:.3f}", zorder=3)
+    if min(tpr_at_5pct) >= 0.6:     # zoom on the high-TPR band only when every curve stays inside it
+        ylim_b, yt_b = (0.5, 1.008), [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    else:
+        ylim_b, yt_b = (0.0, 1.01), [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+    _semilog_x_axis(b, [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0], (x_floor * 0.8, 1.15), ylim_b, yt_b)
+    style_presentation_ax(b, "False Positive Rate (log scale)", "True Positive Rate",
+                          f"Real DES Spec Semi-Log ROC (N={len(P)})")
+    if ylim_b[0] == 0.5:
+        styled_legend(b, loc="lower right", title="Real All-Spec ROC-AUC", title_fontsize=9.5, fontsize=8.6)
+    else:   # a low reference curve crosses every corner: keep the legend outside the data area
+        styled_legend(b, loc="center left", bbox_to_anchor=(1.01, 0.5), title="Real All-Spec\nROC-AUC",
+                      title_fontsize=9.5, fontsize=8.6)
+    fig.tight_layout(w_pad=2.2)
+    return fig
+
+
+ZEN_SUBTYPE_CATS = [("SNIa", "SN Ia\nFN"), ("CC_II", "CC II\nFP"), ("CC_Ibc", "CC Ibc\nFP"), ("SLSN", "SLSN\nFP"),
+                    ("AGN", "AGN\nFP")]
+
+
+def _err_rate(P: pd.DataFrame, col: str, g: str) -> tuple[float, int]:
+    m = P["spec_subtype_group"].isin(["SNIa", "SNIa-pec"]) if g == "SNIa" else P["spec_subtype_group"] == g
+    p = P.loc[m, col].to_numpy(float)
+    p = p[np.isfinite(p)]
+    rate = (p < 0.5).mean() if g == "SNIa" else (p >= 0.5).mean()
+    return float(rate), int(len(p))
+
+
+def fig_14():
+    fig, (a, b) = new_fig((13.0, 5.3))
+    P = zen_preds()
+    top = zen_top_gp()
+    bars = [(ZEN["M1s"][0], ZEN["M1s"][1], ZEN["M1s"][2]), (ZEN["M6s"][0], ZEN["M6s"][1], ZEN["M6s"][2]),
+            (ZEN[top][0], ZEN[top][1], ZEN[top][2]), ("prob_snn_main", "DES PROB_SNN", "#222222")]
+    bars = [bb for bb in bars if bb[0] in P.columns]
+    x = np.arange(len(ZEN_SUBTYPE_CATS))
+    w = 0.8 / len(bars)
+    vmax = 0.0
+    for j, (col, lab, c) in enumerate(bars):
+        v = [_err_rate(P, col, g)[0] for g, _ in ZEN_SUBTYPE_CATS]
+        vmax = max(vmax, max(v))
+        a.bar(x + (j - (len(bars) - 1) / 2) * w, v, width=w * 0.92, color=c, label=lab, edgecolor="white", lw=0.7,
+              hatch="//" if col == "prob_snn_main" else "")
+    ns = [_err_rate(P, bars[0][0], g)[1] for g, _ in ZEN_SUBTYPE_CATS]
+    a.set_xticks(x, [f"{lab}\n(n={n})" for (_, lab), n in zip(ZEN_SUBTYPE_CATS, ns)], fontsize=9.6)
+    a.axvspan(2.5, len(ZEN_SUBTYPE_CATS) - 0.5, color="#f2f2f2", zorder=0)
+    a.set_xlim(-0.55, len(ZEN_SUBTYPE_CATS) - 0.45)
+    a.set_ylim(0, max(0.1, vmax * 1.55))
+    style_presentation_ax(a, "Spectroscopic Subtype (shaded: not simulated)", "Error Rate (τ = 0.5)",
+                          "Real DES Spec Errors by Subtype")
+    styled_legend(a, loc="upper left", fontsize=9.0)
+
+    col = ZEN[top][0]
+    m = P[np.isfinite(P["prob_snn_main"]) & np.isfinite(P[col])].reset_index(drop=True)
+    groups = [("SN Ia", m["y"] == 1, IA_COLOR, "o", 34, 0.75),
+              ("CC II / Ibc", m["spec_subtype_group"].isin(["CC_II", "CC_Ibc"]), NONIA_COLOR, "s", 44, 0.9),
+              ("AGN / SLSN", m["spec_subtype_group"].isin(["AGN", "SLSN"]), "#009E73", "^", 52, 0.95)]
+    for lab, mask, c, mk, sz, al in groups:
+        sub = m[mask]
+        b.scatter(sub["prob_snn_main"], sub[col], c=c, marker=mk, s=sz, alpha=al, edgecolors="white", linewidths=0.6,
+                  label=f"{lab} (n={len(sub)})", zorder=3)
+    b.axvline(0.5, color="#777777", ls="--", lw=1.2)
+    b.axhline(0.5, color="#777777", ls="--", lw=1.2)
+    b.set_xlim(-0.04, 1.04)
+    b.set_ylim(-0.04, 1.04)
+    style_presentation_ax(b, "DES PROB_SNN P(Ia)", f"{ZEN[top][1]} P(Ia)", f"Zenodo Sim-Only vs. DES (N={len(m)})")
+    styled_legend(b, loc="center", bbox_to_anchor=(0.50, 0.50), fontsize=9.2)
+    fig.tight_layout(w_pad=2.2)
+    return fig
+
+
 # ------------------------------------------------------------------------------------------- main
 FIGURES = {
     "01_lightcurves_and_2d_gp_fit": fig_01,
@@ -824,13 +1078,19 @@ FIGURES = {
     "09_benchmark_forest_and_delta_des": fig_09,
     "10_new_models_calibration_and_field_depth": fig_10,
     "11_new_models_vs_des_and_subtype_errors": fig_11,
+    "12_zenodo_sim_5fold_vs_real_des_spec": fig_12,
+    "13_zenodo_models_on_real_des_roc_linear_and_loglog": fig_13,
+    "14_zenodo_models_real_des_subtype_and_score_dist": fig_14,
 }
 
 
-def build_all(out_dir: Path | None = OUT_DIR, close: bool = True) -> dict:
-    """Build (and, if ``out_dir``, save) every figure; raises if any figure breaks the style contract."""
+def build_all(out_dir: Path | None = OUT_DIR, close: bool = True, only=None) -> dict:
+    """Build (and, if ``out_dir``, save) every figure (or those whose name starts with one of ``only``);
+    raises if any figure breaks the style contract."""
     figs = {}
     for name, fn in FIGURES.items():
+        if only and not any(name.startswith(str(o)) for o in only):
+            continue
         fig = fn()
         problems = check_figure(fig)
         if problems:
@@ -845,4 +1105,8 @@ def build_all(out_dir: Path | None = OUT_DIR, close: bool = True) -> dict:
 
 
 if __name__ == "__main__":
-    build_all()
+    import argparse
+
+    _ap = argparse.ArgumentParser(description="Build the presentation figure suite")
+    _ap.add_argument("--only", nargs="+", default=None, help="figure-name prefixes, e.g. --only 12 13 14")
+    build_all(only=_ap.parse_args().only)

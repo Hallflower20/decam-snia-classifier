@@ -26,7 +26,12 @@ NAMES = [
     "09_benchmark_forest_and_delta_des",
     "10_new_models_calibration_and_field_depth",
     "11_new_models_vs_des_and_subtype_errors",
+    "12_zenodo_sim_5fold_vs_real_des_spec",
+    "13_zenodo_models_on_real_des_roc_linear_and_loglog",
+    "14_zenodo_models_real_des_subtype_and_score_dist",
 ]
+ZENODO_NAMES = NAMES[-3:]
+ZENODO_DOCS = [ROOT / "docs" / "zenodo_3265189_summary.json", ROOT / "docs" / "zenodo_3265189_real_des_spec_preds.parquet"]
 NEEDED = [ROOT / "data" / "processed" / "gp_grid_cache.npz", ROOT / "artifacts" / "benchmarks" / "summary_all.csv",
           ROOT / "artifacts" / "iterations" / "round_4.json"]
 
@@ -103,3 +108,47 @@ def test_figure_style_contract(bpp, figures, name):
     assert sum(ax.get_legend() is not None for ax in fig.axes) >= 1
     assert fig.get_facecolor()[:3] == (1.0, 1.0, 1.0)
     assert bpp.check_figure(fig) == []
+
+
+@pytest.mark.parametrize("name", ZENODO_NAMES)
+def test_zenodo_figures_render_from_committed_docs(bpp, name):
+    """12-14 need only the committed ``docs/zenodo_3265189_*`` files (no large caches)."""
+    if not all(p.exists() for p in ZENODO_DOCS):
+        pytest.skip("committed Zenodo 3265189 summary not generated yet")
+    fig = bpp.FIGURES[name]()
+    try:
+        assert len(fig.axes) == 2 and bpp.check_figure(fig) == []
+        assert sum(ax.get_legend() is not None for ax in fig.axes) >= 1
+    finally:
+        plt.close(fig)
+
+
+def test_zenodo_roc_is_semilog_linear_tpr_vs_log_fpr(bpp):
+    """Fig 13: smooth 1.98M-row OOF (left) and real DES N=508 (right) semi-log ROC; TPR linear, FPR log."""
+    if not all(p.exists() for p in ZENODO_DOCS):
+        pytest.skip("committed Zenodo 3265189 summary not generated yet")
+    fig = bpp.fig_13()
+    try:
+        sim, real = fig.axes
+        for ax in (sim, real):
+            assert ax.get_xscale() == "log" and ax.get_yscale() == "linear"
+            assert ax.get_ylabel() == "True Positive Rate" and "1 −" not in ax.get_ylabel()
+        assert sim.get_xlim()[0] <= 1.0001e-4
+        assert max(len(l.get_xdata()) for l in sim.get_lines()) == 500
+        labels = [t.get_text() for t in real.get_legend().get_texts()]
+        assert any(t.startswith("M1_sim") for t in labels) and any(t.startswith("DES PROB_SNN") for t in labels)
+    finally:
+        plt.close(fig)
+
+
+def test_real_des_roc_07b_is_semilog_linear_tpr_vs_log_fpr(bpp):
+    """Fig 07b: Train OOF and Locked Test semi-log ROC; TPR linear, FPR log."""
+    if not all(p.exists() for p in NEEDED):
+        pytest.skip("presentation inputs (artifacts / processed caches) not available")
+    fig = bpp.fig_07b()
+    try:
+        for ax in fig.axes:
+            assert ax.get_xscale() == "log" and ax.get_yscale() == "linear"
+            assert ax.get_ylabel() == "True Positive Rate" and "1 −" not in ax.get_ylabel()
+    finally:
+        plt.close(fig)
