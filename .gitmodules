@@ -1,0 +1,3 @@
+[submodule "photometric-sn-classifier-paper"]
+	path = photometric-sn-classifier-paper
+	url = https://github.com/Hallflower20/photometric-sn-classifier-paper.git
