@@ -1,0 +1,264 @@
+{
+ "band": "i",
+ "indicator": "SNTYPE != 0",
+ "population": "real DES-SN5YR minus splits.json val+test SNIDs",
+ "n_used": 13794,
+ "n_spec_used": 396,
+ "n_no_detection_in_band": 3817,
+ "n_spec_no_detection_in_band": 13,
+ "model": "eff(m) = eps_max / (1 + exp((m - m50)/w)), m = 27.5 - 2.5 log10(max FLUXCAL, clean, S/N>3)",
+ "params": {
+  "eps_max": 0.4358709038080927,
+  "m50": 21.833401463047892,
+  "w": 0.355478932532766
+ },
+ "params_boot_sd": {
+  "eps_max": 0.04268624790833969,
+  "m50": 0.09143391464686855,
+  "w": 0.024021667814859125
+ },
+ "binned": [
+  {
+   "mag": 16.125,
+   "n": 0,
+   "n_spec": 0,
+   "frac": null
+  },
+  {
+   "mag": 16.375,
+   "n": 0,
+   "n_spec": 0,
+   "frac": null
+  },
+  {
+   "mag": 16.625,
+   "n": 0,
+   "n_spec": 0,
+   "frac": null
+  },
+  {
+   "mag": 16.875,
+   "n": 0,
+   "n_spec": 0,
+   "frac": null
+  },
+  {
+   "mag": 17.125,
+   "n": 0,
+   "n_spec": 0,
+   "frac": null
+  },
+  {
+   "mag": 17.375,
+   "n": 1,
+   "n_spec": 1,
+   "frac": 1.0
+  },
+  {
+   "mag": 17.625,
+   "n": 0,
+   "n_spec": 0,
+   "frac": null
+  },
+  {
+   "mag": 17.875,
+   "n": 0,
+   "n_spec": 0,
+   "frac": null
+  },
+  {
+   "mag": 18.125,
+   "n": 1,
+   "n_spec": 1,
+   "frac": 1.0
+  },
+  {
+   "mag": 18.375,
+   "n": 1,
+   "n_spec": 0,
+   "frac": 0.0
+  },
+  {
+   "mag": 18.625,
+   "n": 1,
+   "n_spec": 1,
+   "frac": 1.0
+  },
+  {
+   "mag": 18.875,
+   "n": 1,
+   "n_spec": 1,
+   "frac": 1.0
+  },
+  {
+   "mag": 19.125,
+   "n": 2,
+   "n_spec": 2,
+   "frac": 1.0
+  },
+  {
+   "mag": 19.375,
+   "n": 2,
+   "n_spec": 1,
+   "frac": 0.5
+  },
+  {
+   "mag": 19.625,
+   "n": 8,
+   "n_spec": 3,
+   "frac": 0.375
+  },
+  {
+   "mag": 19.875,
+   "n": 10,
+   "n_spec": 5,
+   "frac": 0.5
+  },
+  {
+   "mag": 20.125,
+   "n": 12,
+   "n_spec": 9,
+   "frac": 0.75
+  },
+  {
+   "mag": 20.375,
+   "n": 20,
+   "n_spec": 9,
+   "frac": 0.45
+  },
+  {
+   "mag": 20.625,
+   "n": 33,
+   "n_spec": 13,
+   "frac": 0.3939393939393939
+  },
+  {
+   "mag": 20.875,
+   "n": 50,
+   "n_spec": 18,
+   "frac": 0.36
+  },
+  {
+   "mag": 21.125,
+   "n": 88,
+   "n_spec": 30,
+   "frac": 0.3409090909090909
+  },
+  {
+   "mag": 21.375,
+   "n": 121,
+   "n_spec": 42,
+   "frac": 0.34710743801652894
+  },
+  {
+   "mag": 21.625,
+   "n": 154,
+   "n_spec": 39,
+   "frac": 0.2532467532467532
+  },
+  {
+   "mag": 21.875,
+   "n": 226,
+   "n_spec": 44,
+   "frac": 0.19469026548672566
+  },
+  {
+   "mag": 22.125,
+   "n": 329,
+   "n_spec": 47,
+   "frac": 0.14285714285714285
+  },
+  {
+   "mag": 22.375,
+   "n": 490,
+   "n_spec": 39,
+   "frac": 0.07959183673469387
+  },
+  {
+   "mag": 22.625,
+   "n": 679,
+   "n_spec": 32,
+   "frac": 0.047128129602356406
+  },
+  {
+   "mag": 22.875,
+   "n": 992,
+   "n_spec": 25,
+   "frac": 0.025201612903225805
+  },
+  {
+   "mag": 23.125,
+   "n": 1260,
+   "n_spec": 13,
+   "frac": 0.010317460317460317
+  },
+  {
+   "mag": 23.375,
+   "n": 1323,
+   "n_spec": 4,
+   "frac": 0.0030234315948601664
+  },
+  {
+   "mag": 23.625,
+   "n": 1202,
+   "n_spec": 4,
+   "frac": 0.0033277870216306157
+  },
+  {
+   "mag": 23.875,
+   "n": 907,
+   "n_spec": 0,
+   "frac": 0.0
+  },
+  {
+   "mag": 24.125,
+   "n": 684,
+   "n_spec": 0,
+   "frac": 0.0
+  },
+  {
+   "mag": 24.375,
+   "n": 457,
+   "n_spec": 0,
+   "frac": 0.0
+  },
+  {
+   "mag": 24.625,
+   "n": 402,
+   "n_spec": 0,
+   "frac": 0.0
+  },
+  {
+   "mag": 24.875,
+   "n": 253,
+   "n_spec": 0,
+   "frac": 0.0
+  },
+  {
+   "mag": 25.125,
+   "n": 179,
+   "n_spec": 0,
+   "frac": 0.0
+  },
+  {
+   "mag": 25.375,
+   "n": 62,
+   "n_spec": 0,
+   "frac": 0.0
+  },
+  {
+   "mag": 25.625,
+   "n": 20,
+   "n_spec": 0,
+   "frac": 0.0
+  },
+  {
+   "mag": 25.875,
+   "n": 7,
+   "n_spec": 0,
+   "frac": 0.0
+  }
+ ],
+ "splits_sha256": "6f3149bd58d33a2c9bccf79e0e903a9c3f60695f2d8c9e753d12580b2da1f9d7",
+ "application": "post-hoc acceptance on simulations using the SAME measured-peak-mag estimator (default); never applied to train/val. SEARCHEFF_SPEC file provided for reference only (SNANA evaluates it on the noise-free peak mag, which differs from the measured max-flux mag)."
+}

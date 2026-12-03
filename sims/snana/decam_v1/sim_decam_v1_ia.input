@@ -1,0 +1,26 @@
+# DECam-ELAsTiCC v1: normal SN Ia (binary label = 1).  GENTYPE 1.
+# Base: $SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim/sim_ia_salt_des5yr.input (SNDATA_ROOT_2026-11-03)
+# Deviations: [V1-10] GENMODEL SALT3.DES5YR -> SALT3.DOVEKIE (= Pippin GLOBAL override in DES-SN5YR
+#   1_SIMULATIONS/SNIa_SIMULATIONS/config.yml; private path $SDSS_USERS/BAP37/WHIMBREL/SALT3.DOVEKIE replaced by the
+#   public copy $SNDATA_ROOT/models/SALT3/SALT3.DOVEKIE, byte-identical to DES-SN5YR/2_LCFIT_MODEL/SALT3.DOVEKIE).
+#   GENPDF DES-SN5YR_DES_S3_P23 is the upstream P21 map renamed in SNDATA_ROOT (2025-06, "P21 -> P23").
+#   GENVERSION / NGENTOT_LC removed (set per job by run_snana_jobs.py).
+GENTYPE:   1
+GENMODEL: $SNDATA_ROOT/models/SALT3/SALT3.DOVEKIE
+GENMODEL_EXTRAP_LATETIME: $PLASTICC_MODELS/SNIa_Extrap_LateTime_2expon.TEXT
+
+DNDZ: POWERLAW 2.27E-5 1.7 ##Frohmaier 2018
+
+# weightmap for SN Ia
+HOSTLIB_WGTMAP_FILE: $SNDATA_ROOT/simlib/DES/DES-SN5YR_WGTmaps/DES-SN5YR_DES.WGT
+GENMAG_SMEAR_ADDPHASECOR: 0.0 10.0
+
+GENPDF_FILE: $SNDATA_ROOT/models/population_pdf/DES-SN5YR_P23/DES-SN5YR_DES_S3_P23.DAT
+GENPDF_OPTMASK: 1
+
+# [V1-03] observer-frame window + upstream z range and SNRMAX cut (moved here from the survey include)
+GENRANGE_TOBS:   -60  300    # [V1-03] tuned on real DES SMP (main window; 18% of jobs use previous-season windows, see CHANGES.md)
+GENRANGE_REDSHIFT:  0.05  1.3
+CUTWIN_SNRMAX:   3 griz 2 -20. 60.
+
+INPUT_FILE_INCLUDE: sim_decam_v1_survey.input

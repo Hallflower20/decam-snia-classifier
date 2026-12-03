@@ -1,0 +1,50 @@
+{
+ "_doc": "Default rates for decam_snia.data.snana_sim.AugmentConfig (augmentations OFF by default). Produced by scripts/calibrate_snana_augment.py; real = release objects excluding Val/Locked-Test SNIDs.",
+ "created_utc": "2026-12-02T04:05:07+00:00",
+ "sim_dir": "data/processed/snana_decam_v1",
+ "real": {
+  "n_objects": 13794,
+  "n_epochs": 1246124,
+  "excluded_val_test_snids": 5912,
+  "photflag_bit_frac": {
+   "1": 0.724460005585319,
+   "2": 0.008434955108801372,
+   "8": 0.0002977231800366577,
+   "32": 0.0036136050665904838,
+   "256": 0.002257399745129698,
+   "512": 0.004581406023798595,
+   "1024": 0.04692550661089907,
+   "2048": 0.12648099226080228,
+   "4096": 0.1644555437500602,
+   "8192": 0.13259916348613782,
+   "16384": 0.0078868555617258
+  },
+  "reject_frac_mask1016": 0.009645107549489457,
+  "snr_lt_m3_frac_clean": 0.015241814918503693,
+  "skylim_fluxerr_median": 7.316057920455933
+ },
+ "sim": {
+  "split_used": "test_datalike",
+  "n_lc": 48637,
+  "n_epochs": 5161415,
+  "reject_frac_mask1016": 0.0,
+  "snr_lt_m3_frac_clean": 0.000766650230605367,
+  "skylim_fluxerr_median": 6.817254066467285
+ },
+ "augmentation_calibration": {
+  "photflag_bit_rates": {
+   "1": 0.724460005585319,
+   "2": 0.008434955108801372,
+   "8": 0.0002977231800366577,
+   "32": 0.0036136050665904838,
+   "256": 0.002257399745129698,
+   "512": 0.004581406023798595,
+   "1024": 0.04692550661089907,
+   "8192": 0.13259916348613782,
+   "16384": 0.0078868555617258
+  },
+  "expected_reject_frac": 0.010712015080236115,
+  "outlier_epoch_frac": 0.014475164687898326,
+  "fluxerr_scale": 1.0731678545533698
+ }
+}

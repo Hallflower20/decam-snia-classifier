@@ -1,0 +1,16 @@
+# AGN.INFO for SNANA GENMODEL AGN (gensed_AGN.py), DECam-ELAsTiCC v1b.
+# cl_prob, log_bh_mass: gensed_AGN docstring defaults (changing-look prob/yr; log10 M_BH/Msun ~ U(7,9)).
+# sf_scale, ref_quantile: keys added by the local patch (patches/snana_decam_v1_local.patch):
+#   sf_scale 0.7071   upstream draws delta_m with std = SF_inf, but for a DRW SF_inf = sqrt(2) sigma -> divide by sqrt(2).
+#   ref_quantile 0.1  DIA reference (template) SED = 10th percentile (per wavelength) of the event's own SED series,
+#                     i.e. a faint-state reference as for real DES spec AGN (82% of epochs at S/N>3, almost none <-3).
+#                     Upstream: the single DRW state 365 d before the first epoch -> 26% of epochs at S/N<-3.
+# Tuned on real spectroscopic DES AGN (SNTYPE 80) of the splits.json TRAIN split only (scripts/sims/agn_compare.py).
+CONFIG:
+  cl_prob: 1.0e-3
+  log_bh_mass:
+    distribution: "uniform"
+    lower: 7.0
+    upper: 9.0
+  sf_scale: 0.7071
+  ref_quantile: 0.1

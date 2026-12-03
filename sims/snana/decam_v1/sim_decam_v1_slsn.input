@@ -1,0 +1,27 @@
+# DECam-ELAsTiCC v1 contaminant: SLSN-I (non-Ia).  GENTYPE 41 (new, unused upstream; = real DES SNTYPE code for SLSN-I).
+# Model: PLAsTiCC v4 SIMSED.SLSN-I-MOSFIT (Zenodo 6672739). Parameters from ELAsTiCC
+#   github.com/LSSTDESC/elasticc model_config/SIMGEN_INCLUDE_SLSN-I-MOSFIT.INPUT (fetched 2026-12-01).
+# Deviations from ELAsTiCC: [V1-40] GENRANGE_REDSHIFT 0.02 2.95 -> 0.05 2.0 (brief: extend to ~2 for this class only;
+#   DES SLSNe reach z~2); SIMSED binaries written for the DES Dovekie KCOR (SIMSED_USE_BINARY 257, own path);
+#   observing window from the survey include (GENRANGE_TOBS) instead of GENRANGE_TREST -100 500.
+#   No HOSTLIB_WGTMAP (none public for SLSN in DES-SN5YR): hosts drawn from the DES HOSTLIB by redshift only.
+GENTYPE:  41
+GENMODEL: $PLASTICC_MODELS/SIMSED.SLSN-I-MOSFIT
+GENAV_WV07:   1       # WV07, Eq. 2
+GENRANGE_AV:  0  3    # CCM89 AV-extinctionrange
+GENPEAK_RV:       3.1
+GENRANGE_RV:      3.0  3.2
+GENSIGMA_RV:      0.0  0.0
+
+SIMSED_USE_BINARY:   257
+SIMSED_PATH_BINARY:  $PLASTICC_MODELS/SIMSED_BINARIES/config_DES_Dovekie
+SIMSED_GRIDONLY:  SLSN_INDEX
+HOSTLIB_STOREPAR: LOGMASS   # needed for LOGMASS in SIMGEN_DUMP (no WGTMAP for this class)
+
+DNDZ: MD14  2.0E-8      # MD14 SFR(z), 2E-8/yr/Mpc^3 at z=0 (ELAsTiCC/PLAsTiCC)
+
+GENRANGE_TOBS:   -60  300    # [V1-03] tuned on real DES SMP (main window; 18% of jobs use previous-season windows, see CHANGES.md)
+GENRANGE_REDSHIFT:  0.05  2.0
+CUTWIN_SNRMAX:   3 griz 2 -20. 60.
+
+INPUT_FILE_INCLUDE: sim_decam_v1_survey.input

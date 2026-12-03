@@ -1,0 +1,5 @@
+{"description": "DECam v1 SIMSED binary warm-up + include-order check (SLSN, TDE)",
+ "groups": [
+  {"name": "slsn", "input": "../decam_v1/sim_decam_v1_slsn.input", "genversion": "DEV_WARMUP_SLSN", "njobs": 1, "ranseed_base": 990001, "ngen": {"NGENTOT_LC": "50", "NGEN_SEASON": "0"}},
+  {"name": "tde", "input": "../decam_v1/sim_decam_v1_tde.input", "genversion": "DEV_WARMUP_TDE", "njobs": 1, "ranseed_base": 990101, "ngen": {"NGENTOT_LC": "50", "NGEN_SEASON": "0"}}
+ ]}

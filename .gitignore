@@ -29,3 +29,8 @@ build/
 .DS_Store
 *.swp
 *.log
+
+# Data/artifact symlinks (-> /hildafs/projects/phy220048p/xhall/sn-classifier) and nested paper repo
+/data
+/artifacts
+/photometric-sn-classifier-paper/

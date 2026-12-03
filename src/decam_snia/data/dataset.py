@@ -71,6 +71,16 @@ FORBIDDEN_HOST_SUBSTRINGS = ("specz", "photoz", "zphot", "redshift", "logmass", 
 FORBIDDEN_HOST_PREFIXES = ("hostgal_color", "hostgal2_color", "sim_hostlib", "sim_redshift")
 FORBIDDEN_DES_PREFIXES = ("prob_snn", "prob_scone", "prob_snirf", "probcc", "label", "in_des_hd", "mwebv",
                           "redshift_final", "field", "sim_type", "sim_model", "salt", "vpec", "lensdmu")
+#: SNANA simulation truth / bookkeeping columns (``decam_snia.data.snana_sim`` catalogs): never features in any
+#: regime. Every ``SIM_*`` HEAD column is covered by :data:`FORBIDDEN_SIM_PREFIXES`; ``SNTYPE`` (the survey type in
+#: sims) is already a target column.
+FORBIDDEN_SIM_TRUTH_COLUMNS: frozenset[str] = frozenset({
+    "gentype", "sim_type_index", "template_index", "template_sntype", "non1a_index", "binary_ia", "class_multi",
+    "class_name", "class3", "subtype", "label_source", "snana_sntype", "split_sim", "genversion", "model_prefix",
+    "uid", "raw_snid", "cid", "libid", "genz", "galztrue", "es_holdout", "es_u", "zhost_eff_pass",
+    "speclike_weight", "speclike_accept", "datalike_realization", "zp_fluxcal_raw",
+})
+FORBIDDEN_SIM_PREFIXES = ("sim_",)
 FORBIDDEN_EXACT_EXTRA: frozenset[str] = frozenset({
     "in_moller2024", "in_main_classification", "agn_scan", "search_type", "vpec", "lensdmu", "x0", "x1",
     "x0err", "x1err", "c", "cerr", "mb", "mberr", "fitprob", "fitchi2", "mu", "muerr", "pkmjd", "pkmjderr",
@@ -92,7 +102,8 @@ def is_host_feature(name: str) -> bool:
 
 def _always_forbidden(n: str) -> bool:
     return (n in FORBIDDEN_SHORTCUT_COLUMNS or n in FORBIDDEN_TARGET_COLUMNS or n in REDSHIFT_DIAGNOSTIC_COLUMNS
-            or n in FORBIDDEN_EXACT_EXTRA or n.startswith(FORBIDDEN_DES_PREFIXES))
+            or n in FORBIDDEN_EXACT_EXTRA or n.startswith(FORBIDDEN_DES_PREFIXES)
+            or n in FORBIDDEN_SIM_TRUTH_COLUMNS or n.startswith(FORBIDDEN_SIM_PREFIXES))
 
 
 def _forbidden_host(n: str) -> bool:
@@ -104,7 +115,9 @@ def validate_feature_columns(columns: Iterable[str], regime: str = "phot_only") 
 
     * every regime: footprint (``ra``, ``dec``, ``field*``, ``ccdnum``, ``xpix``, ``ypix``, ``zeropt``),
       targets / labels / ``sntype``, DES probabilities (``prob_snn*``, ``prob_scone``, ``prob_snirf*``,
-      ``probcc*``), ``in_des_hd_*``, ``agn_scan``, SALT fit parameters, ``redshift_final*``;
+      ``probcc*``), ``in_des_hd_*``, ``agn_scan``, SALT fit parameters, ``redshift_final*``, and every SNANA
+      simulation truth / bookkeeping column (``sim_*``, ``gentype``, ``template_index``, ``class_multi``,
+      ``binary_ia``, ``split_sim``, ``uid``, ... :data:`FORBIDDEN_SIM_TRUTH_COLUMNS`);
     * ``lc_only`` (alias ``phot_only``): additionally every host-derived column and ``mwebv*``;
     * ``phot_all``: host imaging allowed, but spec-z / photo-z / SED fits (``logmass``, ``logsfr``,
       ``logssfr``, ``hostgal_color*``), host IDs/astrometry and ``mwebv*`` are rejected;

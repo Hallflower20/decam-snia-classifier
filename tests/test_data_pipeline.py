@@ -236,7 +236,9 @@ def test_gitignore_does_not_ignore_src_data_package():
     r_src = subprocess.run(["git", "-C", str(repo), "check-ignore", "src/decam_snia/data/__init__.py"],
                            capture_output=True, text=True)
     assert r_src.returncode == 1, f"src/decam_snia/data/ must NOT be git-ignored: {r_src.stdout}"
-    r_raw = subprocess.run(["git", "-C", str(repo), "check-ignore", "data/processed/catalog.parquet"],
+    # data/ may be a symlink to storage outside the repo; git refuses to look beyond a symlink, so check the link itself
+    raw_path = "data" if (repo / "data").is_symlink() else "data/processed/catalog.parquet"
+    r_raw = subprocess.run(["git", "-C", str(repo), "check-ignore", raw_path],
                            capture_output=True, text=True)
     assert r_raw.returncode == 0, "data/processed/ must stay git-ignored"
 

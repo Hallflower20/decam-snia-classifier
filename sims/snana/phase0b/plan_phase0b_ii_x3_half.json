@@ -1,0 +1,26 @@
+{
+ "description": "II x3 rerun as 2 x half-season jobs (the single job was killed by SIGTERM on the login node at 63%)",
+ "groups": [
+  {
+   "name": "ii_x3_half",
+   "input": "$SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim/sim_ii_v19_li11revised_nodust.input",
+   "genversion": "PHASE0B_D5YR_RATEX3_CC_II_HALF",
+   "njobs": 2,
+   "ranseed_base": 23489151,
+   "ngen": {
+    "NGENTOT_LC": "0",
+    "NGEN_SEASON": "0.5"
+   },
+   "overrides": {
+    "OMEGA_MATTER": "0.315",
+    "OMEGA_LAMBDA": "0.685",
+    "W0_LAMBDA": "-1.0",
+    "H0": "70.0",
+    "KCOR_FILE": "$SNDATA_ROOT/kcor/Dovekie/calib_DES-SN5YR_DES.fits.gz",
+    "SIMSED_USE_BINARY": "257",
+    "SIMSED_PATH_BINARY": "$PLASTICC_MODELS/SIMSED_BINARIES/config_DES_Dovekie",
+    "DNDZ_ALLSCALE": "3.0"
+   }
+  }
+ ]
+}

@@ -1,0 +1,734 @@
+{
+ "_doc": "DECam-ELAsTiCC v1 truth-label map (authoritative). Truth = SIM_TYPE_INDEX (= GENTYPE) and, for the V19 template model (GENTYPE 20), SIM_TEMPLATE_INDEX looked up in 'templates'. SNTYPE in the sim HEAD is the SURVEY type (1 = spec-typed, 101 = photometric) for every model and must never be used as a label. binary_ia = 1 only for class 'Ia' (GENTYPE 1); Iax (11) and 91bg (91) are non-Ia. GENTYPE codes 41/80/81 are new in v1 and chosen to equal the real DES-SN5YR spectroscopic SNTYPE codes for SLSN-I/AGN/TDE (documentation only: real SNTYPE is a different column).",
+ "version": "decam_v1",
+ "gentypes": {
+  "1": {
+   "name": "SALT3.DOVEKIE",
+   "class": "Ia",
+   "binary_ia": 1,
+   "model_file": "sim_decam_v1_ia.input"
+  },
+  "11": {
+   "name": "SIMSED.SNIax",
+   "class": "Iax",
+   "binary_ia": 0,
+   "model_file": "sim_decam_v1_iax.input"
+  },
+  "91": {
+   "name": "SIMSED.SNIa-91bg",
+   "class": "91bg",
+   "binary_ia": 0,
+   "model_file": "sim_decam_v1_91bg.input"
+  },
+  "20": {
+   "name": "NON1ASED.V19_CC_noHostXT",
+   "class": null,
+   "binary_ia": 0,
+   "note": "class from template table (CC_II for template SNTYPE 20-29 incl. IIb=23; CC_Ibc for 30-39); used by both sim_decam_v1_ii.input and sim_decam_v1_ibc.input (upstream convention)",
+   "model_file": [
+    "sim_decam_v1_ii.input",
+    "sim_decam_v1_ibc.input"
+   ]
+  },
+  "41": {
+   "name": "SIMSED.SLSN-I-MOSFIT",
+   "class": "SLSN",
+   "binary_ia": 0,
+   "model_file": "sim_decam_v1_slsn.input"
+  },
+  "80": {
+   "name": "AGN (SNANA PySEDMODEL gensed_AGN DRW)",
+   "class": "AGN",
+   "binary_ia": 0,
+   "model_file": "sim_decam_v1_agn.input"
+  },
+  "81": {
+   "name": "SIMSED.TDE-MOSFIT",
+   "class": "TDE",
+   "binary_ia": 0,
+   "model_file": "sim_decam_v1_tde.input"
+  }
+ },
+ "templates": {
+  "20": {
+   "801": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "ASASSN14jb",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "802": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "ASASSN15oz",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "803": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "iPTF13bvn",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "804": {
+    "sntype": 23,
+    "subtype": "IIb",
+    "template_sn": "SN1993J",
+    "wgt": 0.009919,
+    "magoff": -2.4,
+    "magsmear": 1.15,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_II"
+   },
+   "805": {
+    "sntype": 33,
+    "subtype": "Ic",
+    "template_sn": "SN1994I",
+    "wgt": 0.010725,
+    "magoff": 0.46,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "806": {
+    "sntype": 35,
+    "subtype": "Ic-BL",
+    "template_sn": "SN1998bw",
+    "wgt": 0.001835,
+    "magoff": 1.01,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "807": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN1999dn",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "808": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN1999em",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "809": {
+    "sntype": 35,
+    "subtype": "Ic-BL",
+    "template_sn": "SN2002ap",
+    "wgt": 0.001835,
+    "magoff": 0.46,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "810": {
+    "sntype": 33,
+    "subtype": "Ic",
+    "template_sn": "SN2004aw",
+    "wgt": 0.010725,
+    "magoff": 0.46,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "811": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2004et",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "812": {
+    "sntype": 33,
+    "subtype": "Ic",
+    "template_sn": "SN2004fe",
+    "wgt": 0.010725,
+    "magoff": 0.46,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "813": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN2004gq",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "814": {
+    "sntype": 33,
+    "subtype": "Ic",
+    "template_sn": "SN2004gt",
+    "wgt": 0.010725,
+    "magoff": 0.46,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "815": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN2004gv",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "816": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN2005bf",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "817": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2005cs",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "818": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN2005hg",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "819": {
+    "sntype": 21,
+    "subtype": "IIn",
+    "template_sn": "SN2006aa",
+    "wgt": 0.007841,
+    "magoff": 0.05,
+    "magsmear": 0.72,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "820": {
+    "sntype": 35,
+    "subtype": "Ic-BL",
+    "template_sn": "SN2006aj",
+    "wgt": 0.001835,
+    "magoff": 0.46,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "821": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN2006ep",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "822": {
+    "sntype": 23,
+    "subtype": "IIb",
+    "template_sn": "SN2006T",
+    "wgt": 0.009919,
+    "magoff": -0.1,
+    "magsmear": 1.15,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_II"
+   },
+   "823": {
+    "sntype": 33,
+    "subtype": "Ic",
+    "template_sn": "SN2007gr",
+    "wgt": 0.010725,
+    "magoff": 0.46,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "824": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2007od",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "825": {
+    "sntype": 21,
+    "subtype": "IIn",
+    "template_sn": "SN2007pk",
+    "wgt": 0.007841,
+    "magoff": 0.05,
+    "magsmear": 0.72,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "826": {
+    "sntype": 35,
+    "subtype": "Ic-BL",
+    "template_sn": "SN2007ru",
+    "wgt": 0.001835,
+    "magoff": 1.01,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "827": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN2007uy",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "828": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN2007Y",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "829": {
+    "sntype": 23,
+    "subtype": "IIb",
+    "template_sn": "SN2008aq",
+    "wgt": 0.009919,
+    "magoff": -0.1,
+    "magsmear": 1.15,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_II"
+   },
+   "830": {
+    "sntype": 23,
+    "subtype": "IIb",
+    "template_sn": "SN2008ax",
+    "wgt": 0.009919,
+    "magoff": -0.1,
+    "magsmear": 1.15,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_II"
+   },
+   "831": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2008bj",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "832": {
+    "sntype": 23,
+    "subtype": "IIb",
+    "template_sn": "SN2008bo",
+    "wgt": 0.009919,
+    "magoff": -0.1,
+    "magsmear": 1.15,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_II"
+   },
+   "833": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN2008D",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "834": {
+    "sntype": 21,
+    "subtype": "IIn",
+    "template_sn": "SN2008fq",
+    "wgt": 0.007841,
+    "magoff": 0.05,
+    "magsmear": 0.72,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "835": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2008in",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "836": {
+    "sntype": 35,
+    "subtype": "Ic-BL",
+    "template_sn": "SN2009bb",
+    "wgt": 0.001835,
+    "magoff": 1.01,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "837": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2009bw",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "838": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2009dd",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "839": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2009ib",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "840": {
+    "sntype": 21,
+    "subtype": "IIn",
+    "template_sn": "SN2009ip",
+    "wgt": 0.007841,
+    "magoff": 0.05,
+    "magsmear": 0.72,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "841": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN2009iz",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "842": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN2009jf",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "843": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2009kr",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "844": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2009N",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "845": {
+    "sntype": 21,
+    "subtype": "IIn",
+    "template_sn": "SN2010al",
+    "wgt": 0.007841,
+    "magoff": 0.05,
+    "magsmear": 0.72,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "846": {
+    "sntype": 33,
+    "subtype": "Ic",
+    "template_sn": "SN2011bm",
+    "wgt": 0.010725,
+    "magoff": -2.99,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "847": {
+    "sntype": 23,
+    "subtype": "IIb",
+    "template_sn": "SN2011dh",
+    "wgt": 0.009919,
+    "magoff": -0.1,
+    "magsmear": 1.15,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_II"
+   },
+   "848": {
+    "sntype": 23,
+    "subtype": "IIb",
+    "template_sn": "SN2011ei",
+    "wgt": 0.009919,
+    "magoff": -0.1,
+    "magsmear": 1.15,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_II"
+   },
+   "849": {
+    "sntype": 23,
+    "subtype": "IIb",
+    "template_sn": "SN2011fu",
+    "wgt": 0.009919,
+    "magoff": -0.1,
+    "magsmear": 1.15,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_II"
+   },
+   "850": {
+    "sntype": 23,
+    "subtype": "IIb",
+    "template_sn": "SN2011hs",
+    "wgt": 0.009919,
+    "magoff": -0.1,
+    "magsmear": 1.15,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_II"
+   },
+   "851": {
+    "sntype": 21,
+    "subtype": "IIn",
+    "template_sn": "SN2011ht",
+    "wgt": 0.007841,
+    "magoff": 0.05,
+    "magsmear": 0.72,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "852": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2012A",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "853": {
+    "sntype": 35,
+    "subtype": "Ic-BL",
+    "template_sn": "SN2012ap",
+    "wgt": 0.001835,
+    "magoff": 0.46,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "854": {
+    "sntype": 32,
+    "subtype": "Ib",
+    "template_sn": "SN2012au",
+    "wgt": 0.008316,
+    "magoff": 1.22,
+    "magsmear": 1.12,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "855": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2012aw",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "856": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2013ab",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "857": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2013am",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "858": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2013by",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "859": {
+    "sntype": 23,
+    "subtype": "IIb",
+    "template_sn": "SN2013df",
+    "wgt": 0.009919,
+    "magoff": -0.1,
+    "magsmear": 1.15,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_II"
+   },
+   "860": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2013ej",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "861": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2013fs",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "862": {
+    "sntype": 33,
+    "subtype": "Ic",
+    "template_sn": "SN2013ge",
+    "wgt": 0.010725,
+    "magoff": 0.46,
+    "magsmear": 0.78,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_Ibc"
+   },
+   "863": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2014G",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "864": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2016bkv",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   },
+   "865": {
+    "sntype": 23,
+    "subtype": "IIb",
+    "template_sn": "SN2016gkg",
+    "wgt": 0.009919,
+    "magoff": -0.1,
+    "magsmear": 1.15,
+    "source_file": "sim_decam_v1_ibc.input",
+    "class": "CC_II"
+   },
+   "866": {
+    "sntype": 25,
+    "subtype": "II",
+    "template_sn": "SN2016X",
+    "wgt": 0.027069,
+    "magoff": 0.75,
+    "magsmear": 0.7,
+    "source_file": "sim_decam_v1_ii.input",
+    "class": "CC_II"
+   }
+  }
+ },
+ "template_sntype_names": {
+  "21": "IIn",
+  "23": "IIb",
+  "25": "II",
+  "32": "Ib",
+  "33": "Ic",
+  "35": "Ic-BL"
+ },
+ "genversion_split": {
+  "DV1*_TRAIN_*": "train",
+  "DV1*_VAL_*": "val",
+  "DV1*_DATALIKE_*": "test_datalike",
+  "DV1*_SPECLIKE_*": "test_speclike",
+  "PHASE0B_*": "phase0b",
+  "DEV_*": "unassigned"
+ },
+ "genversion_convention": "Production: DV1_<SPLIT>_<MODEL>[_Pnnn][_Rr][_Txx]-NNNN; 1% pilot (v1b): DV1PILOTB_... (same scheme). <SPLIT> in TRAIN/VAL/DATALIKE/SPECLIKE -> split_sim train/val/test_datalike/test_speclike. <MODEL> in IA/IAX/91BG/II/IBC/SLSN/TDE/AGN (class comes from SIM_TYPE_INDEX, never from the name). _P230/_P270/_P310/_P350 = previous-season observing windows GENRANGE_TOBS [-A, 385-A] carrying 4.5% each of every product/model (class-independent); no suffix = main window -60 +300 (82%). _Txx = AGN job with its own MJD window (SNANA forces PEAKMJD=GENRANGE_MJD[0] for AGN). DATALIKE: _Rr = realization r (1..5); all models/windows/AGN-T jobs with the same r form ONE rate-realistic realization (AGN jobs: DV1_DATALIKE_AGN[_Pnnn]_Rr_Txx-0001). SPECLIKE: rows must be filtered/weighted with <GENVERSION>/<GENVERSION>.SPECLIKE_ACCEPT.csv (columns SNID, weight, accept) from scripts/sims/speclike_acceptance.py. FLUXCAL zero point is 27.5 (header ZP_FLUXCAL) for all DV1 products; PHASE0B_* products were written with the new SNANA default ZP_FLUXCAL=31.4 (rescale FLUXCAL/FLUXCALERR by 10**(-0.4*3.9)).",
+ "host_redshift_contract": "hostz_missing := HOSTGAL_SPECZ <= 0 (SNANA writes -9). SIM_REDSHIFT_FLAG: 1 = SN spec-z (spec-confirmed), 2 = correct-host spec-z, 3 = host photo-z, 4 = WRONG-host match (host z of a neighbour; HOSTGAL_SPECZ is present but wrong), 0 = no redshift. Hostless := HOSTGAL_NMATCH == 0 (HOSTGAL_SNSEP/DDLR = -9). SIM_* columns are truth: never features."
+}

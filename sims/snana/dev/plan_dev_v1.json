@@ -1,0 +1,6 @@
+{"description": "DECam v1 dev checks: SLSN binary warm-up, AGN PySEDMODEL smoke, Ia window with patched GENRANGE_TOBS",
+ "groups": [
+  {"name": "slsn", "input": "../decam_v1/sim_decam_v1_slsn.input", "genversion": "DEV_V1_SLSN", "njobs": 1, "ranseed_base": 990201, "ngen": {"NGENTOT_LC": "200", "NGEN_SEASON": "0"}},
+  {"name": "agn", "input": "../decam_v1/sim_decam_v1_agn.input", "genversion": "DEV_V1_AGN", "njobs": 1, "ranseed_base": 990301, "ngen": {"NGENTOT_LC": "30", "NGEN_SEASON": "0"}},
+  {"name": "ia", "input": "../decam_v1/sim_decam_v1_ia.input", "genversion": "DEV_V1_IA", "njobs": 1, "ranseed_base": 990401, "ngen": {"NGENTOT_LC": "3000", "NGEN_SEASON": "0"}}
+ ]}

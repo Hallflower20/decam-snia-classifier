@@ -1,0 +1,99 @@
+# =====================================================================================================
+# DECam-ELAsTiCC v1 survey include (all models).
+# Base: $SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim/sim_des5yr_survey.input
+#       (SNDATA_ROOT_2026-11-03 = maintained copy of DES-SN5YR 7_PIPPIN_FILES/base_files/sim; identical to the
+#        public DES-SN5YR Dovekie nominal inputs except GENSIGMA_MWEBV_RATIO, which current snlc_sim requires).
+# Deviations from upstream (also in CHANGES.md), each tagged [V1-xx]:
+#   [V1-01] KCOR_FILE -> Dovekie calib (upstream Pippin GLOBAL override in 1_SIMULATIONS/*/config.yml)
+#   [V1-02] cosmology -> Pippin GLOBAL values (OMEGA_MATTER 0.315, OMEGA_LAMBDA 0.685)
+#   [V1-03] observing window: GENRANGE_TREST -40 100 -> wide rest window + observer-frame GENRANGE_TOBS
+#           (GENRANGE_TOBS needs the local snlc_sim.c patch, see patches/), tuned on the real DES SMP catalog
+#   [V1-04] GENRANGE_PEAKMJD 56535 58178 -> 56480 58200 (SNe peaking just before Y1 / at the end of Y5)
+#   [V1-05] SNTYPE 1 101 (survey type as in PIP_D5YR_SIM_V2; never a truth label)
+#   [V1-06] SIMGEN_DUMP: + SIM_TEMPLATE_INDEX already upstream; add GALID HOSTSEP-like cols for host checks
+#   [V1-07] FORMAT_MASK 32 (FITS) explicit
+#   [V1-08] APPLY_SEARCHEFF_OPT 5 -> 1 (zHOST evaluated, not required)
+#   [V1-09] ZP_FLUXCAL 27.5 (SNANA default changed to 31.4 = nJy in 2026)
+# Model files override GENRANGE_REDSHIFT / CUTWIN_SNRMAX window / host placement where documented.
+# =====================================================================================================
+
+# DES 5-year simlib and survey info
+SIMLIB_FILE:  $SNDATA_ROOT/simlib/DES/DES-SN5YR_DES.SIMLIB
+UVLAM_EXTRAPFLUX: 500  # extrap model down to 500A.
+SOLID_ANGLE:  0.0082     # 27 sq deg
+
+# DES 5-year hostlib and OzDES efficiency info
+HOSTLIB_GENRANGE_NSIGZ: -3. +3.  # not yet implemented
+HOSTLIB_SCALE_PROPERTY_ERR: 0.0(LOGMASS),0.0(LOGSFR),0.0(LOGsSFR),0.0(COLOR)
+HOSTLIB_MSKOPT: 258  # 2=Poisson noise
+HOSTLIB_FILE: $SNDATA_ROOT/simlib/DES/DES-SN5YR_DES.HOSTLIB
+SEARCHEFF_zHOST_FILE:  $SNDATA_ROOT/models/searcheff/SEARCHEFF_zHOST_DES-SN5YR.DAT
+
+FLUXERRMODEL_FILE: $SNDATA_ROOT/simlib/DES/DES-SN5YR_DES_FLUXERRMODEL_SIM.DAT
+RANSEED: 12945       # random number seed (always overridden by run_snana_jobs.py)
+
+GENFILTERS:  griz
+KCOR_FILE:   $SNDATA_ROOT/kcor/Dovekie/calib_DES-SN5YR_DES.fits.gz     # [V1-01]
+FORMAT_MASK: 32                                                       # [V1-07]
+ZP_FLUXCAL:  27.5    # [V1-09] SNANA default became 31.4 (nJy) on 2026-04-26; real DES-SN5YR + repo loaders use 27.5
+SNTYPE:      1  101                                                   # [V1-05]
+
+# selection criteria for generation
+GENRANGE_PEAKMJD: 56480  58200    # [V1-04] upstream 56535 58178 (Y1..Y5)
+OPT_SETPKMJD: 16  # fmax clump
+
+# [V1-03] observing window. Upstream: GENRANGE_TREST -40 100 (single season by construction).
+# Real DES SMP LCs are cut in the OBSERVER frame (no z dependence of first/last epoch; at most 2 seasons):
+# keep every SIMLIB epoch with GENRANGE_TOBS[0] <= MJD - PEAKMJD <= GENRANGE_TOBS[1]. The rest-frame window is
+# opened wide so that the observer window is the only active constraint.
+GENRANGE_TREST:  -400  700
+# GENRANGE_TOBS and GENRANGE_REDSHIFT are set in every model file (SNANA forbids duplicate keys, and AGN/SLSN differ):
+#   SN models: GENRANGE_TOBS -60 300 (+ 4 x 4.5% of jobs [-A, 385-A], A=230..350, via plan override), z 0.05 1.3.
+GENSIGMA_REDSHIFT:  0.00001
+GENSIGMA_VPEC:      300  # km/sec
+VPEC_ERR:           300  # VPEC_ERR=GENSIGMA --> no correction
+
+# MW options
+RV_MWCOLORLAW: 3.1
+OPT_MWEBV:      3    # 3=Schlaffly 2011
+OPT_MWCOLORLAW: 99   # 99=Fitzpatrick99
+GENSIGMA_MWEBV_RATIO:  0.16  # as in SNDATA_ROOT base file (DES-SN5YR / Dovekie value)
+
+# smear flags: 0=off, 1=on
+SMEARFLAG_FLUX:    1  # photo-stat smearing of signal, sky, etc ...
+SMEARFLAG_ZEROPT:  3  # smear zp. 1=apply To True Err, 2=Report it
+
+APPLY_SEARCHEFF_OPT:  1  # [V1-08] upstream 5 (=pipeline+REQUIRE zHOST). v1: pipeline only; zHOST map still evaluated+recorded
+                         # (HOSTGAL_SPECZ=-9 when it fails) so host-z missingness and hostless events are realistic
+SEARCHEFF_PIPELINE_EFF_FILE:   $SNDATA_ROOT/models/searcheff/SEARCHEFF_PIPELINE_DES.DAT
+SEARCHEFF_PIPELINE_LOGIC_FILE: $SNDATA_ROOT/models/searcheff/SEARCHEFF_PIPELINE_LOGIC.DAT
+
+NEWMJD_DIF: 0.4  # second detection trigger at least 0.4 days later
+
+SEARCHEFF_SPEC_FILE:   ZERO      # spec-like test set: see sim_decam_v1_speclike.input / SPEC_EFF notes
+LENSING_PROBMAP_FILE:  $SNDATA_ROOT/models/lensing/LENSING_PROBMAP_LogNormal+MICECATv1.DAT
+
+# Apply minimal cuts to remove out of season SN (upstream values; see CHANGES.md for why they are kept)
+APPLY_CUTWIN_OPT: 1                 # 1=implement cuts
+CUTWIN_NEPOCH:   5 -5.              # require 5 epochs (no S/N requirement)
+# CUTWIN_SNRMAX (upstream: 3 griz 2 -20. 60.) is set in every model file (AGN needs an open window).
+CUTWIN_MWEBV:      0  0.30
+
+# cosmological params for lightcurve generation and redshift distribution    [V1-02]
+OMEGA_MATTER:  0.315
+OMEGA_LAMBDA:  0.685
+W0_LAMBDA:    -1.00
+H0:            70.0
+
+SIMGEN_DUMP:  43
+  CID GENTYPE  SNTYPE  SIM_TEMPLATE_INDEX  ZCMB GALID GALZTRUE LOGMASS
+  LIBID RA DEC FIELD MWEBV MU PEAKMJD
+  PEAKMAG_g PEAKMAG_r PEAKMAG_i PEAKMAG_z
+  SNRMAX_g SNRMAX_r SNRMAX_i SNRMAX_z
+  SNRMAX SNRMAX2 SNRMAX3
+  NOBS TRESTMIN TRESTMAX TGAPMAX
+  CUTMASK  SIM_EFFMASK
+  HOSTMAG_g HOSTMAG_r HOSTMAG_i HOSTMAG_z
+  SBFLUX_g  SBFLUX_r  SBFLUX_i  SBFLUX_z
+  AV RV GALSNSEP
+# ======

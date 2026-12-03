@@ -1,0 +1,73 @@
+diff --git a/src/gensed_AGN.py b/src/gensed_AGN.py
+index a67f1ad7..d9971265 100644
+--- a/src/gensed_AGN.py
++++ b/src/gensed_AGN.py
+@@ -220,7 +220,8 @@ class AGN:
+         L_bol = self.find_L_bol(edd_ratio, M_BH)
+         self.Mi = self.find_Mi(L_bol)
+         self.tau = self.find_tau_v(self.lam, self.Mi, M_BH)
+-        self.sf_inf = self.find_sf_inf(self.lam, self.Mi, M_BH)
++        # DECAM-ELASTICC-V1 LOCAL PATCH: optional global DRW amplitude scale (AGN.INFO key sf_scale, default 1)
++        self.sf_inf = self.find_sf_inf(self.lam, self.Mi, M_BH) * getattr(AGN, 'SF_SCALE', 1.0)
+ 
+         self.t = t0
+         self.delta_m = self._random() * self.sf_inf
+@@ -416,7 +417,9 @@ class gensed_AGN(gensed_base):
+         self.cl_prob_event = None
+         self.cl_flag = False
+ 
+-        self.rng = np.random.default_rng(0)
++        # DECAM-ELASTICC-V1 LOCAL PATCH (2026-12): seed from the snlc_sim RANSEED passed in ARGLIST
++        # (upstream hard-codes seed 0, so every job/realization drew the identical AGN parameter sequence).
++        self.rng = np.random.default_rng(self.ranseed)
+ 
+         self.wavelen = 100
+         self.wave = np.logspace(np.log10(100e-8), np.log10(20000e-8), self.wavelen)
+@@ -452,6 +455,14 @@ class gensed_AGN(gensed_base):
+         config.update(args)
+ 
+         self.ranseed = int(config.pop('RANSEED', 0))
++        # DECAM-ELASTICC-V1 LOCAL PATCH: optional keys (defaults = upstream behaviour)
++        #  sf_scale     : multiplies the DRW SF_inf (upstream uses SF_inf as the stationary *std* of delta_m)
++        #  ref_quantile : if set (0..1), the DIA reference (template) SED is the per-wavelength quantile of the
++        #                 event's own SED time series instead of the DRW state 365 d before the first epoch
++        self.sf_scale = float(config.pop('sf_scale', 1.0))
++        rq = config.pop('ref_quantile', None)
++        self.ref_quantile = None if rq in (None, 'None', 'none', '') else float(rq)
++        AGN.SF_SCALE = self.sf_scale
+         try:
+             self.cl_prob = float(config.pop('cl_prob'))
+             self.M_BH_dist_log = self.parse_MBH_dist(config.pop('log_bh_mass'))
+@@ -581,6 +592,10 @@ class gensed_AGN(gensed_base):
+             self.agn2.step(t)
+             sed_lam.append(self.Fnu_to_Flamb(self.agn2.Fnu))
+         self.sed = np.stack(sed_lam)
++        # DECAM-ELASTICC-V1 LOCAL PATCH: reference (template) SED. SNANA evaluates the template at the earliest
++        # requested time (first epoch - 365 d) = self.trest[0]; optionally replace it by a quantile of the event's SEDs.
++        if self.ref_quantile is not None and len(self.trest) > 2:
++            self.sed[0] = np.quantile(self.sed[1:], self.ref_quantile, axis=0)
+ 
+         if self.cl_flag == False:
+             self.t_transition = 1e9
+diff --git a/src/snlc_sim.c b/src/snlc_sim.c
+index bdf946ee..3fa9918a 100644
+--- a/src/snlc_sim.c
++++ b/src/snlc_sim.c
+@@ -21605,6 +21605,17 @@ void set_SIMLIB_MJDrange(int OPT, double *MJDrange) {
+ 
+   // -------------- BEGIN ------------
+ 
++  // DECAM-ELASTICC-V1 LOCAL PATCH (2026-12): optional observer-frame epoch window.
++  // If GENRANGE_TOBS is set (max > min), keep only epochs with
++  // GENRANGE_TOBS[0] <= MJD-PEAKMJD <= GENRANGE_TOBS[1] (observer days) in addition to the
++  // rest-frame GENRANGE_TREST*(1+z) window (intersection). Upstream parses GENRANGE_TOBS but never uses it.
++  if ( INPUTS.GENRANGE_TOBS[1] > INPUTS.GENRANGE_TOBS[0] && GENSL.NIMG_GEN == 0 ) {
++    double TminObs = PEAKMJD + (double)INPUTS.GENRANGE_TOBS[0] - Tpad ;
++    double TmaxObs = PEAKMJD + (double)INPUTS.GENRANGE_TOBS[1] + Tpad ;
++    if ( TminObs > Tmin ) { Tmin = TminObs; }
++    if ( TmaxObs < Tmax ) { Tmax = TmaxObs; }
++  }
++
+   // printf(" xxx %s: Tmin / Tmax = %.3f / %.3f \n", fnam, Tmin, Tmax);
+ 
+   MJDrange[0] = -9.0 ;

@@ -1,0 +1,43 @@
+{
+ "description": "SIMSED binary warm-up for phase0b (serial)",
+ "groups": [
+  {
+   "name": "iax",
+   "input": "$SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim/sim_iax_dust.input",
+   "genversion": "WARMUP_IAX",
+   "njobs": 1,
+   "ranseed_base": 23488191,
+   "ngen": {
+    "NGENTOT_LC": "20"
+   },
+   "overrides": {
+    "OMEGA_MATTER": "0.315",
+    "OMEGA_LAMBDA": "0.685",
+    "W0_LAMBDA": "-1.0",
+    "H0": "70.0",
+    "KCOR_FILE": "$SNDATA_ROOT/kcor/Dovekie/calib_DES-SN5YR_DES.fits.gz",
+    "SIMSED_USE_BINARY": "257",
+    "SIMSED_PATH_BINARY": "$PLASTICC_MODELS/SIMSED_BINARIES/config_DES_Dovekie"
+   }
+  },
+  {
+   "name": "91bg",
+   "input": "$SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim/sim_ia91bg.input",
+   "genversion": "WARMUP_91BG",
+   "njobs": 1,
+   "ranseed_base": 23488291,
+   "ngen": {
+    "NGENTOT_LC": "20"
+   },
+   "overrides": {
+    "OMEGA_MATTER": "0.315",
+    "OMEGA_LAMBDA": "0.685",
+    "W0_LAMBDA": "-1.0",
+    "H0": "70.0",
+    "KCOR_FILE": "$SNDATA_ROOT/kcor/Dovekie/calib_DES-SN5YR_DES.fits.gz",
+    "SIMSED_USE_BINARY": "257",
+    "SIMSED_PATH_BINARY": "$PLASTICC_MODELS/SIMSED_BINARIES/config_DES_Dovekie"
+   }
+  }
+ ]
+}

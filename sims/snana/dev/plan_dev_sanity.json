@@ -1,0 +1,124 @@
+{
+ "description": "per-class out-of-phase-range sanity (wide -370..+300 window, low z for efficiency)",
+ "groups": [
+  {
+   "name": "ia",
+   "input": "../decam_v1/sim_decam_v1_ia.input",
+   "genversion": "DEV_SANITY_IA",
+   "njobs": 1,
+   "ranseed_base": 992001,
+   "ngen": {
+    "NGENTOT_LC": "600",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-370 300",
+    "GENRANGE_REDSHIFT": "0.05 0.6"
+   }
+  },
+  {
+   "name": "iax",
+   "input": "../decam_v1/sim_decam_v1_iax.input",
+   "genversion": "DEV_SANITY_IAX",
+   "njobs": 1,
+   "ranseed_base": 992011,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-370 300",
+    "GENRANGE_REDSHIFT": "0.05 0.4"
+   }
+  },
+  {
+   "name": "91bg",
+   "input": "../decam_v1/sim_decam_v1_91bg.input",
+   "genversion": "DEV_SANITY_91BG",
+   "njobs": 1,
+   "ranseed_base": 992021,
+   "ngen": {
+    "NGENTOT_LC": "3000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-370 300",
+    "GENRANGE_REDSHIFT": "0.05 0.4"
+   }
+  },
+  {
+   "name": "ii",
+   "input": "../decam_v1/sim_decam_v1_ii.input",
+   "genversion": "DEV_SANITY_II",
+   "njobs": 1,
+   "ranseed_base": 992031,
+   "ngen": {
+    "NGENTOT_LC": "6000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-370 300",
+    "GENRANGE_REDSHIFT": "0.05 0.3"
+   }
+  },
+  {
+   "name": "ibc",
+   "input": "../decam_v1/sim_decam_v1_ibc.input",
+   "genversion": "DEV_SANITY_IBC",
+   "njobs": 1,
+   "ranseed_base": 992041,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-370 300",
+    "GENRANGE_REDSHIFT": "0.05 0.4"
+   }
+  },
+  {
+   "name": "slsn",
+   "input": "../decam_v1/sim_decam_v1_slsn.input",
+   "genversion": "DEV_SANITY_SLSN",
+   "njobs": 1,
+   "ranseed_base": 992051,
+   "ngen": {
+    "NGENTOT_LC": "1500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-370 300",
+    "GENRANGE_REDSHIFT": "0.1 1.5"
+   }
+  },
+  {
+   "name": "tde",
+   "input": "../decam_v1/sim_decam_v1_tde.input",
+   "genversion": "DEV_SANITY_TDE",
+   "njobs": 1,
+   "ranseed_base": 992061,
+   "ngen": {
+    "NGENTOT_LC": "1500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-370 300",
+    "GENRANGE_REDSHIFT": "0.02 0.8"
+   }
+  },
+  {
+   "name": "agn",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_SANITY_AGN",
+   "njobs": 1,
+   "ranseed_base": 992101,
+   "ngen": {
+    "NGENTOT_LC": "250",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_MJD": "56700 57215"
+   }
+  }
+ ]
+}

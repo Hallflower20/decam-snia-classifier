@@ -1,0 +1,8 @@
+CONFIG:
+  cl_prob: 1.0e-3
+  log_bh_mass:
+    distribution: "uniform"
+    lower: 7.0
+    upper: 9.0
+  sf_scale: 0.5
+  ref_quantile: 0.0

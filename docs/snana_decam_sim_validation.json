@@ -1,0 +1,1731 @@
+{
+  "created_utc": "2026-12-02T07:02:50+00:00",
+  "samples": {
+    "v1": "data/processed/snana_decam_v1",
+    "pip": "/hildafs/projects/phy220048p/xhall/GitHub/decam-snia-classifier/data/processed/snana_pip_d5yr_sim_v2",
+    "real": "/hildafs/projects/phy220048p/xhall/GitHub/decam-snia-classifier/data/processed"
+  },
+  "note": "PIP numbers are upstream PIP_D5YR_SIM_V2 (stand-in), never DECam v1 numbers.",
+  "real_photflag": {
+    "real_trackA": {
+      "n_epochs": 51425,
+      "photflag_bit_frac": {
+        "1": 0.5013,
+        "2": 0.0106,
+        "8": 0.0004,
+        "32": 0.0041,
+        "256": 0.0082,
+        "512": 0.0124,
+        "1024": 0.0522,
+        "2048": 0.1129,
+        "4096": 0.3664,
+        "8192": 0.3314,
+        "16384": 0.0087
+      },
+      "frac_epochs_rejected_mask1016": 0.0234,
+      "frac_epochs_snr_lt_m3_pooled": 0.0066
+    },
+    "real_all": {
+      "n_epochs": 1779030,
+      "photflag_bit_frac": {
+        "1": 0.7222,
+        "2": 0.0084,
+        "8": 0.0003,
+        "32": 0.0036,
+        "256": 0.0022,
+        "512": 0.0046,
+        "1024": 0.0465,
+        "2048": 0.1253,
+        "4096": 0.1662,
+        "8192": 0.1344,
+        "16384": 0.0079
+      },
+      "frac_epochs_rejected_mask1016": 0.0097,
+      "frac_epochs_snr_lt_m3_pooled": 0.0157
+    }
+  },
+  "sections": {
+    "1": {
+      "phase0b_json": "$DATA/snana/reports/phase0b.json",
+      "ingest_dir": "data/processed/scratch_phase0b",
+      "ingest_stats": {
+        "ia": {
+          "NLC_WRITE per realization": {
+            "mean": 2816.0,
+            "values": [
+              2847.0,
+              2861.0,
+              2740.0
+            ]
+          },
+          "first epoch - PEAKMJD": {
+            "mean": -53.16875648498535,
+            "values": [
+              -52.76509475708008,
+              -52.86225128173828,
+              -53.878923416137695
+            ]
+          },
+          "span": {
+            "mean": 135.1231689453125,
+            "values": [
+              134.83399963378906,
+              135.77200317382812,
+              134.7635040283203
+            ]
+          },
+          "clean epochs": {
+            "mean": 85.0,
+            "values": [
+              85.0,
+              85.0,
+              85.0
+            ]
+          },
+          "peak S/N": {
+            "mean": 11.243645985921225,
+            "values": [
+              11.127094268798828,
+              11.304994583129883,
+              11.298849105834961
+            ]
+          },
+          "host spec-z missing": {
+            "mean": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "true z": {
+            "mean": 0.5699572563171387,
+            "values": [
+              0.566368818283081,
+              0.5653519034385681,
+              0.5781510472297668
+            ]
+          },
+          "last epoch - PEAKMJD": {
+            "mean": 83.90515009562175,
+            "values": [
+              83.88053131103516,
+              86.79440307617188,
+              81.0405158996582
+            ]
+          },
+          "multi-season": {
+            "mean": 0.0063829952993850305,
+            "values": [
+              0.005619950825430277,
+              0.007689619014330654,
+              0.00583941605839416
+            ]
+          },
+          "log10 peak FLUXCAL": {
+            "mean": 1.854039490222931,
+            "values": [
+              1.862560510635376,
+              1.8473279476165771,
+              1.8522300124168396
+            ]
+          },
+          "sky-limited FLUXCALERR": {
+            "mean": 8.917509078979492,
+            "values": [
+              8.952835083007812,
+              8.917752265930176,
+              8.881939888000488
+            ]
+          }
+        },
+        "iax": {
+          "NLC_WRITE per realization": {
+            "mean": 122.0,
+            "values": [
+              116.0,
+              126.0,
+              124.0
+            ]
+          },
+          "first epoch - PEAKMJD": {
+            "mean": -49.59384409586588,
+            "values": [
+              -50.98104667663574,
+              -48.926626205444336,
+              -48.87385940551758
+            ]
+          },
+          "span": {
+            "mean": 124.60966618855794,
+            "values": [
+              131.2229995727539,
+              124.85699844360352,
+              117.7490005493164
+            ]
+          },
+          "clean epochs": {
+            "mean": 81.5,
+            "values": [
+              82.5,
+              85.0,
+              77.0
+            ]
+          },
+          "peak S/N": {
+            "mean": 8.411967595418295,
+            "values": [
+              8.198169231414795,
+              8.622525215148926,
+              8.415208339691162
+            ]
+          },
+          "host spec-z missing": {
+            "mean": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "true z": {
+            "mean": 0.4039725363254547,
+            "values": [
+              0.40437692403793335,
+              0.3977802097797394,
+              0.4097604751586914
+            ]
+          },
+          "last epoch - PEAKMJD": {
+            "mean": 81.92622375488281,
+            "values": [
+              79.86476516723633,
+              84.92990493774414,
+              80.98400115966797
+            ]
+          },
+          "multi-season": {
+            "mean": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "log10 peak FLUXCAL": {
+            "mean": 1.6865909894307454,
+            "values": [
+              1.6617856621742249,
+              1.6985224485397339,
+              1.6994648575782776
+            ]
+          },
+          "sky-limited FLUXCALERR": {
+            "mean": 7.309502124786377,
+            "values": [
+              7.3992180824279785,
+              7.417626857757568,
+              7.111661434173584
+            ]
+          }
+        },
+        "91bg": {
+          "NLC_WRITE per realization": {
+            "mean": 122.66666666666667,
+            "values": [
+              129.0,
+              129.0,
+              110.0
+            ]
+          },
+          "first epoch - PEAKMJD": {
+            "mean": -50.273776372273765,
+            "values": [
+              -50.04868698120117,
+              -51.83993911743164,
+              -48.93270301818848
+            ]
+          },
+          "span": {
+            "mean": 126.6663309733073,
+            "values": [
+              119.94499969482422,
+              136.72999572753906,
+              123.3239974975586
+            ]
+          },
+          "clean epochs": {
+            "mean": 81.66666666666667,
+            "values": [
+              79.0,
+              85.0,
+              81.0
+            ]
+          },
+          "peak S/N": {
+            "mean": 9.401249408721924,
+            "values": [
+              10.0589599609375,
+              8.789031028747559,
+              9.355757236480713
+            ]
+          },
+          "host spec-z missing": {
+            "mean": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "true z": {
+            "mean": 0.4099889149268468,
+            "values": [
+              0.39484572410583496,
+              0.4218945801258087,
+              0.4132264405488968
+            ]
+          },
+          "last epoch - PEAKMJD": {
+            "mean": 78.64100901285808,
+            "values": [
+              72.98668670654297,
+              87.01665496826172,
+              75.91968536376953
+            ]
+          },
+          "multi-season": {
+            "mean": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "log10 peak FLUXCAL": {
+            "mean": 1.8641817768414815,
+            "values": [
+              1.8940826654434204,
+              1.8603452444076538,
+              1.8381174206733704
+            ]
+          },
+          "sky-limited FLUXCALERR": {
+            "mean": 8.33987299601237,
+            "values": [
+              8.35440444946289,
+              8.789854049682617,
+              7.875360488891602
+            ]
+          }
+        },
+        "ii": {
+          "NLC_WRITE per realization": {
+            "mean": 1328.6666666666667,
+            "values": [
+              1380.0,
+              1322.0,
+              1284.0
+            ]
+          },
+          "first epoch - PEAKMJD": {
+            "mean": -55.53503163655599,
+            "values": [
+              -54.928781509399414,
+              -55.963687896728516,
+              -55.71262550354004
+            ]
+          },
+          "span": {
+            "mean": 129.5034968058268,
+            "values": [
+              129.8134994506836,
+              129.8979949951172,
+              128.7989959716797
+            ]
+          },
+          "clean epochs": {
+            "mean": 83.16666666666667,
+            "values": [
+              83.5,
+              83.0,
+              83.0
+            ]
+          },
+          "peak S/N": {
+            "mean": 8.454049587249756,
+            "values": [
+              8.5348801612854,
+              8.186344146728516,
+              8.640924453735352
+            ]
+          },
+          "host spec-z missing": {
+            "mean": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "true z": {
+            "mean": 0.3921535611152649,
+            "values": [
+              0.3979862928390503,
+              0.38321444392204285,
+              0.39525994658470154
+            ]
+          },
+          "last epoch - PEAKMJD": {
+            "mean": 74.3926150004069,
+            "values": [
+              75.8805923461914,
+              73.44076538085938,
+              73.85648727416992
+            ]
+          },
+          "multi-season": {
+            "mean": 0.0010054377282070293,
+            "values": [
+              0.0007246376811594203,
+              0.0015128593040847202,
+              0.000778816199376947
+            ]
+          },
+          "log10 peak FLUXCAL": {
+            "mean": 1.6955844362576802,
+            "values": [
+              1.686191737651825,
+              1.6951283812522888,
+              1.705433189868927
+            ]
+          },
+          "sky-limited FLUXCALERR": {
+            "mean": 8.436968485514322,
+            "values": [
+              8.328039169311523,
+              8.760831832885742,
+              8.222034454345703
+            ]
+          }
+        },
+        "ibc": {
+          "NLC_WRITE per realization": {
+            "mean": 556.3333333333334,
+            "values": [
+              563.0,
+              564.0,
+              542.0
+            ]
+          },
+          "first epoch - PEAKMJD": {
+            "mean": -50.23230806986491,
+            "values": [
+              -49.919532775878906,
+              -51.92146873474121,
+              -48.85592269897461
+            ]
+          },
+          "span": {
+            "mean": 126.3336664835612,
+            "values": [
+              124.88999938964844,
+              125.80500030517578,
+              128.30599975585938
+            ]
+          },
+          "clean epochs": {
+            "mean": 81.33333333333333,
+            "values": [
+              80.0,
+              81.0,
+              83.0
+            ]
+          },
+          "peak S/N": {
+            "mean": 8.844845136006674,
+            "values": [
+              8.882946014404297,
+              8.692444801330566,
+              8.959144592285156
+            ]
+          },
+          "host spec-z missing": {
+            "mean": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "true z": {
+            "mean": 0.38109302520751953,
+            "values": [
+              0.3852892518043518,
+              0.38157765567302704,
+              0.37641216814517975
+            ]
+          },
+          "last epoch - PEAKMJD": {
+            "mean": 80.72788619995117,
+            "values": [
+              79.96378326416016,
+              76.84487533569336,
+              85.375
+            ]
+          },
+          "multi-season": {
+            "mean": 0.002365115956816951,
+            "values": [
+              0.0017761989342806395,
+              0.005319148936170213,
+              0.0
+            ]
+          },
+          "log10 peak FLUXCAL": {
+            "mean": 1.7936162948608398,
+            "values": [
+              1.7954223155975342,
+              1.7912741899490356,
+              1.7941523790359497
+            ]
+          },
+          "sky-limited FLUXCALERR": {
+            "mean": 8.246576627095541,
+            "values": [
+              8.030953407287598,
+              8.278411865234375,
+              8.430364608764648
+            ]
+          }
+        },
+        "nonia": {
+          "NLC_WRITE per realization": {
+            "mean": 2129.6666666666665,
+            "values": [
+              2188.0,
+              2141.0,
+              2060.0
+            ]
+          },
+          "first epoch - PEAKMJD": {
+            "mean": -53.205589294433594,
+            "values": [
+              -52.89971923828125,
+              -53.8376579284668,
+              -52.879390716552734
+            ]
+          },
+          "span": {
+            "mean": 128.2689997355143,
+            "values": [
+              127.97599792480469,
+              128.9759979248047,
+              127.8550033569336
+            ]
+          },
+          "clean epochs": {
+            "mean": 82.66666666666667,
+            "values": [
+              82.0,
+              83.0,
+              83.0
+            ]
+          },
+          "peak S/N": {
+            "mean": 8.566459496816,
+            "values": [
+              8.614512920379639,
+              8.388671875,
+              8.69619369506836
+            ]
+          },
+          "host spec-z missing": {
+            "mean": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "true z": {
+            "mean": 0.39207052687803906,
+            "values": [
+              0.3944261372089386,
+              0.3888900578022003,
+              0.3928953856229782
+            ]
+          },
+          "last epoch - PEAKMJD": {
+            "mean": 77.37517674763997,
+            "values": [
+              76.91482925415039,
+              76.79328155517578,
+              78.41741943359375
+            ]
+          },
+          "multi-season": {
+            "mean": 0.0012449569951073294,
+            "values": [
+              0.0009140767824497258,
+              0.002335357309668379,
+              0.0004854368932038835
+            ]
+          },
+          "log10 peak FLUXCAL": {
+            "mean": 1.7283664147059123,
+            "values": [
+              1.7224760055541992,
+              1.7311477661132812,
+              1.7314754724502563
+            ]
+          },
+          "sky-limited FLUXCALERR": {
+            "mean": 8.353620052337646,
+            "values": [
+              8.209715843200684,
+              8.58295202255249,
+              8.268192291259766
+            ]
+          }
+        }
+      },
+      "rows_crosscheck": [
+        {
+          "quantity": "NLC_WRITE per realization",
+          "group": "ia",
+          "json_ours": 2816.0,
+          "ingest": 2816.0,
+          "agree": true
+        },
+        {
+          "quantity": "NLC_WRITE per realization",
+          "group": "nonia",
+          "json_ours": 2129.6666666666665,
+          "ingest": 2129.6666666666665,
+          "agree": true
+        },
+        {
+          "quantity": "NLC_WRITE per realization (iax)",
+          "group": "iax",
+          "json_ours": 122.0,
+          "ingest": 122.0,
+          "agree": true
+        },
+        {
+          "quantity": "NLC_WRITE per realization (91bg)",
+          "group": "91bg",
+          "json_ours": 122.66666666666667,
+          "ingest": 122.66666666666667,
+          "agree": true
+        },
+        {
+          "quantity": "NLC_WRITE per realization (ii)",
+          "group": "ii",
+          "json_ours": 1328.6666666666667,
+          "ingest": 1328.6666666666667,
+          "agree": true
+        },
+        {
+          "quantity": "NLC_WRITE per realization (ibc)",
+          "group": "ibc",
+          "json_ours": 556.3333333333334,
+          "ingest": 556.3333333333334,
+          "agree": true
+        },
+        {
+          "quantity": "first epoch - PEAKMJD (median, d)",
+          "group": "ia",
+          "json_ours": -53.16875520833249,
+          "ingest": -53.16875648498535,
+          "agree": true
+        },
+        {
+          "quantity": "span (median, d)",
+          "group": "ia",
+          "json_ours": 135.1231666666669,
+          "ingest": 135.1231689453125,
+          "agree": true
+        },
+        {
+          "quantity": "clean epochs (median)",
+          "group": "ia",
+          "json_ours": 85.0,
+          "ingest": 85.0,
+          "agree": true
+        },
+        {
+          "quantity": "peak S/N (median)",
+          "group": "ia",
+          "json_ours": 11.24364585079222,
+          "ingest": 11.243645985921225,
+          "agree": true
+        },
+        {
+          "quantity": "host spec-z missing fraction",
+          "group": "ia",
+          "json_ours": 0.0,
+          "ingest": 0.0,
+          "agree": true
+        },
+        {
+          "quantity": "true z (median)",
+          "group": "ia",
+          "json_ours": 0.5699572563171387,
+          "ingest": 0.5699572563171387,
+          "agree": true
+        },
+        {
+          "quantity": "last epoch - PEAKMJD (median, d)",
+          "group": "ia",
+          "json_ours": 83.90515104166722,
+          "ingest": 83.90515009562175,
+          "agree": true
+        },
+        {
+          "quantity": "multi-season fraction",
+          "group": "ia",
+          "json_ours": 0.0063829952993850305,
+          "ingest": 0.0063829952993850305,
+          "agree": true
+        },
+        {
+          "quantity": "log10 peak FLUXCAL, S/N>3 (ZP 27.5)",
+          "group": "ia",
+          "json_ours": 1.8540394464540366,
+          "ingest": 1.854039490222931,
+          "agree": true
+        },
+        {
+          "quantity": "sky-limited FLUXCALERR (ZP 27.5)",
+          "group": "ia",
+          "json_ours": 8.917509139446386,
+          "ingest": 8.917509078979492,
+          "agree": true
+        },
+        {
+          "quantity": "first epoch - PEAKMJD (median, d)",
+          "group": "nonia",
+          "json_ours": -53.20558854166544,
+          "ingest": -53.205589294433594,
+          "agree": true
+        },
+        {
+          "quantity": "span (median, d)",
+          "group": "nonia",
+          "json_ours": 128.26900000000265,
+          "ingest": 128.2689997355143,
+          "agree": true
+        },
+        {
+          "quantity": "clean epochs (median)",
+          "group": "nonia",
+          "json_ours": 82.66666666666667,
+          "ingest": 82.66666666666667,
+          "agree": true
+        },
+        {
+          "quantity": "peak S/N (median)",
+          "group": "nonia",
+          "json_ours": 8.566459468334548,
+          "ingest": 8.566459496816,
+          "agree": true
+        },
+        {
+          "quantity": "host spec-z missing fraction",
+          "group": "nonia",
+          "json_ours": 0.0,
+          "ingest": 0.0,
+          "agree": true
+        },
+        {
+          "quantity": "true z (median)",
+          "group": "nonia",
+          "json_ours": 0.39207052687803906,
+          "ingest": 0.39207052687803906,
+          "agree": true
+        },
+        {
+          "quantity": "last epoch - PEAKMJD (median, d)",
+          "group": "nonia",
+          "json_ours": 77.37517708333326,
+          "ingest": 77.37517674763997,
+          "agree": true
+        },
+        {
+          "quantity": "multi-season fraction",
+          "group": "nonia",
+          "json_ours": 0.0012449569951073294,
+          "ingest": 0.0012449569951073294,
+          "agree": true
+        },
+        {
+          "quantity": "log10 peak FLUXCAL, S/N>3 (ZP 27.5)",
+          "group": "nonia",
+          "json_ours": 1.7283664229698876,
+          "ingest": 1.7283664147059123,
+          "agree": true
+        },
+        {
+          "quantity": "sky-limited FLUXCALERR (ZP 27.5)",
+          "group": "nonia",
+          "json_ours": 8.353619798737954,
+          "ingest": 8.353620052337646,
+          "agree": true
+        }
+      ],
+      "disagreements": [],
+      "status": "run"
+    },
+    "2": {
+      "columns": {
+        "Zenodo Ia": {
+          "n_lc": 10000,
+          "t_first_rel_med": -26.138,
+          "t_last_rel_med": 85.308,
+          "span_med": 108.79,
+          "multi_season_frac": 0.0,
+          "n_clean_med": 60.0,
+          "snr_max_med": 12.503,
+          "log10_fpk_med": 1.789,
+          "err_faint_med_med": 7.429,
+          "frac_neg3_p95": 0.019,
+          "z_med": 0.685,
+          "z_lt_0.2_frac": 0.0135,
+          "hostz_missing_frac": 0.4465,
+          "max_gap_med": 11.02,
+          "photflag_bits": "4096 only",
+          "_source": "docs/des_gap_investigation.json (quoted)"
+        },
+        "Zenodo NONIa": {
+          "n_lc": 10000,
+          "t_first_rel_med": -22.56,
+          "t_last_rel_med": 81.953,
+          "span_med": 101.827,
+          "multi_season_frac": 0.0,
+          "n_clean_med": 60.0,
+          "snr_max_med": 11.477,
+          "log10_fpk_med": 1.761,
+          "err_faint_med_med": 6.829,
+          "frac_neg3_p95": 0.047,
+          "z_med": 0.461,
+          "z_lt_0.2_frac": 0.0538,
+          "hostz_missing_frac": 0.2741,
+          "max_gap_med": 10.959,
+          "photflag_bits": "4096 only",
+          "_source": "docs/des_gap_investigation.json (quoted)"
+        },
+        "PIP Ia": {
+          "n_lc": 2829,
+          "t_first_rel_med": -52.96612548828125,
+          "t_last_rel_med": 81.88896942138672,
+          "span_med": 133.8070068359375,
+          "n_clean_med": 85.0,
+          "snr_max_med": 10.703258514404297,
+          "log10_fpk_med": 1.8532567024230957,
+          "err_faint_med_med": 9.17281723022461,
+          "n_nights_med": 26.0,
+          "med_night_dt_med": 5.506499767303467,
+          "bands_per_night_med": 3.807692289352417,
+          "max_gap_med": 11.069000244140625,
+          "peak_mag_med": 22.866857528686523,
+          "color_gr_peak_med": 0.7072597444057465,
+          "frac_neg3_p95": 0.0,
+          "multi_season_frac": 0.00671615411806292,
+          "hostz_missing_frac": 0.02863202545068929,
+          "z_med": 0.5776598453521729,
+          "z_lt_0.2_frac": 0.032520325203252036,
+          "rest_first_p5": -43.18069757229079,
+          "rest_last_p95": 96.72266899742247,
+          "t_first_rel_zlt02_med": -38.91339111328125,
+          "t_first_rel_zlt02_p5": -48.42917385101318,
+          "photflag_bits": "4096 (all classes)",
+          "_source": "data/processed/snana_pip_d5yr_sim_v2"
+        },
+        "PIP non-Ia": {
+          "n_lc": 6115,
+          "t_first_rel_med": -53.78997039794922,
+          "t_last_rel_med": 78.86153411865234,
+          "span_med": 129.69500732421875,
+          "n_clean_med": 84.0,
+          "snr_max_med": 8.357176780700684,
+          "log10_fpk_med": 1.7310250997543335,
+          "err_faint_med_med": 8.570705890655518,
+          "n_nights_med": 27.0,
+          "med_night_dt_med": 4.610000133514404,
+          "bands_per_night_med": 3.629629611968994,
+          "max_gap_med": 11.006999969482422,
+          "peak_mag_med": 23.17243766784668,
+          "color_gr_peak_med": 0.21773770451545715,
+          "frac_neg3_p95": 0.0,
+          "multi_season_frac": 0.002125919869174162,
+          "hostz_missing_frac": 0.01929681112019624,
+          "z_med": 0.3894559144973755,
+          "z_lt_0.2_frac": 0.13262469337694194,
+          "rest_first_p5": -58.67849535831878,
+          "rest_last_p95": 95.64053844065566,
+          "t_first_rel_zlt02_med": -45.919185638427734,
+          "t_first_rel_zlt02_p5": -77.89599990844727,
+          "photflag_bits": "4096 (all classes)",
+          "_source": "data/processed/snana_pip_d5yr_sim_v2"
+        },
+        "DECam v1 Ia": {
+          "n_lc": 26232,
+          "t_first_rel_med": -54.94990539550781,
+          "t_last_rel_med": 155.70697021484375,
+          "span_med": 181.75599670410156,
+          "n_clean_med": 104.0,
+          "snr_max_med": 9.672237873077393,
+          "log10_fpk_med": 1.7500068545341492,
+          "err_faint_med_med": 8.3058500289917,
+          "n_nights_med": 32.0,
+          "med_night_dt_med": 4.9720001220703125,
+          "bands_per_night_med": 3.6666667461395264,
+          "max_gap_med": 18.065000534057617,
+          "peak_mag_med": 23.124982833862305,
+          "color_gr_peak_med": 0.7488580346107483,
+          "frac_neg3_p95": 0.008333333767950535,
+          "multi_season_frac": 0.4695410186032327,
+          "hostz_missing_frac": 0.45128087831655994,
+          "z_med": 0.6687063276767731,
+          "z_lt_0.2_frac": 0.020966758157974993,
+          "rest_first_p5": -173.57860960187844,
+          "rest_last_p95": 211.10883834253315,
+          "t_first_rel_zlt02_med": -54.804813385009766,
+          "t_first_rel_zlt02_p5": -309.07936401367186,
+          "photflag_bits": "4096 (all classes)",
+          "_source": "data/processed/snana_decam_v1"
+        },
+        "DECam v1 non-Ia": {
+          "n_lc": 22405,
+          "t_first_rel_med": -58.993873596191406,
+          "t_last_rel_med": 147.79580688476562,
+          "span_med": 178.64700317382812,
+          "n_clean_med": 104.0,
+          "snr_max_med": 8.754739761352539,
+          "log10_fpk_med": 1.7012616395950317,
+          "err_faint_med_med": 8.348775863647461,
+          "n_nights_med": 33.0,
+          "med_night_dt_med": 4.830999851226807,
+          "bands_per_night_med": 3.588235378265381,
+          "max_gap_med": 17.009000778198242,
+          "peak_mag_med": 23.246845245361328,
+          "color_gr_peak_med": 0.15651729702949524,
+          "frac_neg3_p95": 0.008196720853447914,
+          "multi_season_frac": 0.45070296808748045,
+          "hostz_missing_frac": 0.4401696049988842,
+          "z_med": 0.5132142901420593,
+          "z_lt_0.2_frac": 0.07511716134791341,
+          "rest_first_p5": -199.20314617469086,
+          "rest_last_p95": 229.16428996919092,
+          "t_first_rel_zlt02_med": -59.925594329833984,
+          "t_first_rel_zlt02_p5": -310.1841125488281,
+          "photflag_bits": "4096 (all classes)",
+          "_source": "data/processed/snana_decam_v1"
+        },
+        "real Track A": {
+          "n_lc": 508,
+          "t_first_rel_med": -54.37059375000172,
+          "t_last_rel_med": 152.83024999999907,
+          "span_med": 180.71250000000146,
+          "n_clean_med": 100.0,
+          "snr_max_med": 43.82256997094576,
+          "log10_fpk_med": 2.3287453112635617,
+          "err_faint_med_med": 8.998600959777832,
+          "n_nights_med": 29.0,
+          "med_night_dt_med": 5.9539999999979045,
+          "bands_per_night_med": 3.6206896551724137,
+          "max_gap_med": 24.958999999995285,
+          "peak_mag_med": 21.6781367218411,
+          "color_gr_peak_med": 0.3314949197444702,
+          "frac_neg3_p95": 0.02229904926534139,
+          "multi_season_frac": 0.4744094488188976,
+          "hostz_missing_frac": 0.011811023622047244,
+          "z_med": 0.3226500004529953,
+          "z_lt_0.2_frac": 0.250996015936255,
+          "rest_first_p5": -164.1752712453244,
+          "rest_last_p95": 251.7366341849214,
+          "t_first_rel_zlt02_med": -55.48110937500314,
+          "t_first_rel_zlt02_p5": -219.5355781249982,
+          "photflag_bits": "1, 2, 8, 32, 256, 512, 1024, 2048, 4096, 8192, 16384",
+          "reject_frac": 0.0234,
+          "_source": "data/processed (host spec-z as z)"
+        },
+        "real all": {
+          "n_lc": 19699,
+          "t_first_rel_med": -53.90390624999782,
+          "t_last_rel_med": 151.81017187500038,
+          "span_med": 178.64600000000064,
+          "n_clean_med": 96.0,
+          "snr_max_med": 8.395050839295992,
+          "log10_fpk_med": 1.757213759125546,
+          "err_faint_med_med": 8.396471500396729,
+          "n_nights_med": 29.0,
+          "med_night_dt_med": 5.838999999999942,
+          "bands_per_night_med": 2.96875,
+          "max_gap_med": 24.958999999995285,
+          "peak_mag_med": 23.106965602186136,
+          "color_gr_peak_med": 0.25896731239082366,
+          "frac_neg3_p95": 0.05843709746672329,
+          "multi_season_frac": 0.47169907101883346,
+          "hostz_missing_frac": 0.5837352149855323,
+          "z_med": 0.5649499893188477,
+          "z_lt_0.2_frac": 0.07634146341463414,
+          "rest_first_p5": -152.39619484249098,
+          "rest_last_p95": 237.5854532507866,
+          "t_first_rel_zlt02_med": -55.82695312499709,
+          "t_first_rel_zlt02_p5": -262.1041781250013,
+          "photflag_bits": "1, 2, 8, 32, 256, 512, 1024, 2048, 4096, 8192, 16384",
+          "reject_frac": 0.0097,
+          "_source": "data/processed (host spec-z as z)"
+        }
+      },
+      "window_gates": {
+        "DECam v1": {
+          "values": {
+            "multi_season_frac": 0.4608631288936406,
+            "t_first_rel_med": -56.72665786743164,
+            "span_med": 179.66799926757812
+          },
+          "pass": {
+            "multi_season": true,
+            "first_epoch_median": true,
+            "span_median": true
+          }
+        },
+        "PIP (illustration only)": {
+          "values": {
+            "multi_season_frac": 0.0035778175313059034,
+            "t_first_rel_med": -53.04682922363281,
+            "span_med": 130.7220001220703
+          },
+          "pass": {
+            "multi_season": false,
+            "first_epoch_median": true,
+            "span_median": false
+          }
+        }
+      },
+      "ks_wasserstein_vs_real_all": {
+        "pip": {
+          "t_first_rel": {
+            "ks_D": 0.1785,
+            "ks_p": 6.848212801803269e-168,
+            "wasserstein": 25.1837
+          },
+          "t_last_rel": {
+            "ks_D": 0.4942,
+            "ks_p": 0.0,
+            "wasserstein": 100.9721
+          },
+          "span": {
+            "ks_D": 0.552,
+            "ks_p": 0.0,
+            "wasserstein": 120.2198
+          },
+          "n_clean": {
+            "ks_D": 0.1755,
+            "ks_p": 3.0983412271584736e-166,
+            "wasserstein": 8.9472
+          },
+          "n_nights": {
+            "ks_D": 0.2257,
+            "ks_p": 6.8163811235296655e-276,
+            "wasserstein": 3.2516
+          },
+          "med_night_dt": {
+            "ks_D": 0.1648,
+            "ks_p": 6.54735168037142e-146,
+            "wasserstein": 1.541
+          },
+          "max_gap": {
+            "ks_D": 0.4824,
+            "ks_p": 0.0,
+            "wasserstein": 86.9402
+          },
+          "bands_per_night": {
+            "ks_D": 0.2463,
+            "ks_p": 0.0,
+            "wasserstein": 0.1875
+          },
+          "snr_max": {
+            "ks_D": 0.1564,
+            "ks_p": 6.138735889246054e-132,
+            "wasserstein": 2.1658
+          },
+          "log10_fpk": {
+            "ks_D": 0.0499,
+            "ks_p": 2.619366930070094e-13,
+            "wasserstein": 0.0402
+          },
+          "err_faint_med": {
+            "ks_D": 0.096,
+            "ks_p": 1.8055500360816333e-49,
+            "wasserstein": 2.2075
+          },
+          "peak_mag": {
+            "ks_D": 0.0499,
+            "ks_p": 2.6193669300704394e-13,
+            "wasserstein": 0.1005
+          },
+          "n_season": {
+            "ks_D": 0.4681,
+            "ks_p": 0.0,
+            "wasserstein": 0.4682
+          }
+        },
+        "v1": {
+          "t_first_rel": {
+            "ks_D": 0.0939,
+            "ks_p": 1.941311337433587e-102,
+            "wasserstein": 9.1701
+          },
+          "t_last_rel": {
+            "ks_D": 0.0767,
+            "ks_p": 1.9195383357355353e-68,
+            "wasserstein": 7.2758
+          },
+          "span": {
+            "ks_D": 0.0694,
+            "ks_p": 3.8129213885003954e-59,
+            "wasserstein": 6.6588
+          },
+          "n_clean": {
+            "ks_D": 0.266,
+            "ks_p": 0.0,
+            "wasserstein": 16.6845
+          },
+          "n_nights": {
+            "ks_D": 0.1874,
+            "ks_p": 0.0,
+            "wasserstein": 6.2145
+          },
+          "med_night_dt": {
+            "ks_D": 0.1813,
+            "ks_p": 0.0,
+            "wasserstein": 1.6661
+          },
+          "max_gap": {
+            "ks_D": 0.0804,
+            "ks_p": 2.977569076355574e-79,
+            "wasserstein": 3.7235
+          },
+          "bands_per_night": {
+            "ks_D": 0.2191,
+            "ks_p": 0.0,
+            "wasserstein": 0.1829
+          },
+          "snr_max": {
+            "ks_D": 0.1773,
+            "ks_p": 0.0,
+            "wasserstein": 2.082
+          },
+          "log10_fpk": {
+            "ks_D": 0.0906,
+            "ks_p": 4.680686943285234e-93,
+            "wasserstein": 0.0498
+          },
+          "err_faint_med": {
+            "ks_D": 0.1505,
+            "ks_p": 1.644375018281633e-274,
+            "wasserstein": 2.3795
+          },
+          "peak_mag": {
+            "ks_D": 0.0906,
+            "ks_p": 4.680686943286459e-93,
+            "wasserstein": 0.1246
+          },
+          "n_season": {
+            "ks_D": 0.0108,
+            "ks_p": 0.07378856037809112,
+            "wasserstein": 0.0109
+          }
+        }
+      }
+    },
+    "3": {
+      "sample": "v1",
+      "n_sim": 48637,
+      "n_real": 19699,
+      "metrics": {
+        "z_obs": {
+          "sim_med": 0.5024486184120178,
+          "real_med": 0.5649499893188477,
+          "ks_D": 0.1464,
+          "ks_p": 4.340729591484165e-118,
+          "wasserstein": 0.2048
+        },
+        "peak_mag": {
+          "sim_med": 23.17790985107422,
+          "real_med": 23.106965602186136,
+          "ks_D": 0.0906,
+          "ks_p": 4.680686943286459e-93,
+          "wasserstein": 0.1246
+        },
+        "snr_max": {
+          "sim_med": 0.9666918122616548,
+          "real_med": 0.9240233305108584,
+          "ks_D": 0.1773,
+          "ks_p": 0.0,
+          "wasserstein": 0.1171
+        },
+        "n_clean": {
+          "sim_med": 104.0,
+          "real_med": 96.0,
+          "ks_D": 0.266,
+          "ks_p": 0.0,
+          "wasserstein": 16.6845
+        },
+        "span": {
+          "sim_med": 179.66799926757812,
+          "real_med": 178.64600000000064,
+          "ks_D": 0.0694,
+          "ks_p": 3.8129213885003954e-59,
+          "wasserstein": 6.6588
+        },
+        "color_gr_peak": {
+          "sim_med": 0.4572078287601471,
+          "real_med": 0.25896731239082366,
+          "ks_D": 0.1294,
+          "ks_p": 2.6831598792442127e-37,
+          "wasserstein": 0.1368
+        },
+        "multi_season_frac": {
+          "sim": 0.4608631288936406,
+          "real": 0.47169907101883346
+        },
+        "hostz_present_frac": {
+          "sim": 0.5538376133396385,
+          "real": 0.41626478501446773
+        }
+      }
+    },
+    "4": {
+      "sample": "v1",
+      "cadence_noise_shape": {
+        "auc": 0.9964,
+        "n_per_class": 19699,
+        "features": [
+          "n_clean",
+          "span",
+          "n_season",
+          "n_nights",
+          "max_gap",
+          "med_night_dt",
+          "bands_per_night",
+          "snr_max",
+          "log10_fpk",
+          "err_faint_med",
+          "frac_neg3",
+          "n_detect",
+          "color_gr_peak",
+          "peak_mag"
+        ],
+        "permutation_importance_auc_drop": {
+          "max_gap": 0.0996,
+          "n_detect": 0.0481,
+          "bands_per_night": 0.0467,
+          "med_night_dt": 0.0298,
+          "snr_max": 0.0134,
+          "span": 0.0085,
+          "err_faint_med": 0.0073,
+          "frac_neg3": 0.006,
+          "n_clean": 0.0043,
+          "n_nights": 0.0019,
+          "log10_fpk": 0.0015,
+          "color_gr_peak": 0.0004,
+          "peak_mag": 0.0002,
+          "n_season": 0.0
+        }
+      },
+      "plus_peakmjd_window": {
+        "auc": 0.9962,
+        "n_per_class": 19699,
+        "features": [
+          "n_clean",
+          "span",
+          "n_season",
+          "n_nights",
+          "max_gap",
+          "med_night_dt",
+          "bands_per_night",
+          "snr_max",
+          "log10_fpk",
+          "err_faint_med",
+          "frac_neg3",
+          "n_detect",
+          "color_gr_peak",
+          "peak_mag",
+          "t_first_rel",
+          "t_last_rel"
+        ],
+        "permutation_importance_auc_drop": {
+          "max_gap": 0.0847,
+          "n_detect": 0.0451,
+          "bands_per_night": 0.0412,
+          "med_night_dt": 0.0244,
+          "snr_max": 0.0111,
+          "err_faint_med": 0.0066,
+          "frac_neg3": 0.0061,
+          "span": 0.0049,
+          "n_clean": 0.0039,
+          "n_nights": 0.0016,
+          "log10_fpk": 0.0013,
+          "t_last_rel": 0.0011,
+          "t_first_rel": 0.001,
+          "color_gr_peak": 0.0003,
+          "peak_mag": 0.0001,
+          "n_season": 0.0
+        }
+      },
+      "no_window_no_outlier_no_detect": {
+        "auc": 0.9692,
+        "n_per_class": 19699,
+        "features": [
+          "n_clean",
+          "n_nights",
+          "med_night_dt",
+          "bands_per_night",
+          "snr_max",
+          "log10_fpk",
+          "err_faint_med",
+          "color_gr_peak",
+          "peak_mag"
+        ],
+        "permutation_importance_auc_drop": {
+          "bands_per_night": 0.1781,
+          "med_night_dt": 0.1275,
+          "err_faint_med": 0.0656,
+          "snr_max": 0.0526,
+          "n_clean": 0.0501,
+          "n_nights": 0.0383,
+          "log10_fpk": 0.0118,
+          "peak_mag": 0.0018,
+          "color_gr_peak": 0.0012
+        }
+      },
+      "per_realization": {
+        "1": {
+          "n_per_class": 9788,
+          "auc": 0.9947
+        },
+        "2": {
+          "n_per_class": 9648,
+          "auc": 0.9942
+        },
+        "3": {
+          "n_per_class": 9747,
+          "auc": 0.9943
+        },
+        "4": {
+          "n_per_class": 9720,
+          "auc": 0.9942
+        },
+        "5": {
+          "n_per_class": 9734,
+          "auc": 0.9944
+        }
+      },
+      "per_realization_mean_sd": [
+        0.99436,
+        0.0002073644135332999
+      ]
+    },
+    "5": {
+      "source": "docs/snana_frozen_probe.json",
+      "reproduction_passed": true,
+      "sim": {
+        "label": "DECam v1",
+        "n": 195857
+      }
+    },
+    "6": {
+      "sample": "v1",
+      "classes": {
+        "Ia": {
+          "n_sim": 120039,
+          "n_real": 248,
+          "peak_mag": [
+            21.70625877380371,
+            21.757021747334644
+          ],
+          "snr_max": [
+            28.395751953125,
+            40.27625554792745
+          ],
+          "z_obs": [
+            0.3201741874217987,
+            0.3312000036239624
+          ],
+          "span": [
+            178.63499450683594,
+            254.36849999999686
+          ],
+          "n_clean": [
+            107.0,
+            101.0
+          ],
+          "color_gr_peak": [
+            0.3875318467617035,
+            0.3741790738774309
+          ],
+          "multi_season": [
+            0.45729304642657803,
+            0.5
+          ]
+        },
+        "CC_II": {
+          "n_sim": 39177,
+          "n_real": 50,
+          "peak_mag": [
+            21.648523330688477,
+            21.531242227985082
+          ],
+          "snr_max": [
+            28.207576751708984,
+            55.85873780864699
+          ],
+          "z_obs": [
+            0.21827757358551025,
+            0.13695000112056732
+          ],
+          "span": [
+            176.71499633789062,
+            176.729000000003
+          ],
+          "n_clean": [
+            109.0,
+            101.0
+          ],
+          "color_gr_peak": [
+            0.15967385470867157,
+            0.39060398925451273
+          ],
+          "multi_season": [
+            0.4185874365061133,
+            0.36
+          ]
+        },
+        "CC_Ibc": {
+          "n_sim": 7667,
+          "n_real": 11,
+          "peak_mag": [
+            21.675182342529297,
+            21.384045469443898
+          ],
+          "snr_max": [
+            24.005210876464844,
+            61.024774331967265
+          ],
+          "z_obs": [
+            0.19775117188692093,
+            0.19089999794960022
+          ],
+          "span": [
+            177.79100036621094,
+            176.75999999999476
+          ],
+          "n_clean": [
+            108.0,
+            102.0
+          ],
+          "color_gr_peak": [
+            0.7946256399154663,
+            1.1065758619001484
+          ],
+          "multi_season": [
+            0.4448937002739011,
+            0.45454545454545453
+          ]
+        },
+        "AGN": {
+          "n_sim": 14790,
+          "n_real": 30,
+          "peak_mag": [
+            20.864032745361328,
+            21.850625314004372
+          ],
+          "snr_max": [
+            48.93752098083496,
+            28.292350729659617
+          ],
+          "z_obs": [
+            0.46830514073371887,
+            0.6398000121116638
+          ],
+          "span": [
+            341.9385070800781,
+            345.26900000000023
+          ],
+          "n_clean": [
+            108.0,
+            86.0
+          ],
+          "color_gr_peak": [
+            -0.21008698642253876,
+            -0.1397530460892102
+          ],
+          "multi_season": [
+            0.5158891142663962,
+            0.6
+          ]
+        },
+        "SLSN": {
+          "n_sim": 4596,
+          "n_real": 14,
+          "peak_mag": [
+            21.202794075012207,
+            21.940458827828184
+          ],
+          "snr_max": [
+            54.275949478149414,
+            45.41282078681638
+          ],
+          "z_obs": [
+            1.0728063583374023,
+            0.8643999993801117
+          ],
+          "span": [
+            176.70800018310547,
+            269.8884999999973
+          ],
+          "n_clean": [
+            108.0,
+            108.5
+          ],
+          "color_gr_peak": [
+            0.44075337052345276,
+            0.5602414883292298
+          ],
+          "multi_season": [
+            0.4073107049608355,
+            0.5
+          ]
+        },
+        "TDE": {
+          "n_sim": 727,
+          "n_real": 1,
+          "peak_mag": [
+            21.195558547973633,
+            20.72307810523466
+          ],
+          "snr_max": [
+            38.67625045776367,
+            108.99837319911038
+          ],
+          "z_obs": [
+            0.21171844005584717,
+            0.16210000216960907
+          ],
+          "span": [
+            177.68499755859375,
+            354.8610000000044
+          ],
+          "n_clean": [
+            110.0,
+            125.0
+          ],
+          "color_gr_peak": [
+            -0.34560441970825195,
+            -0.42347310018062495
+          ],
+          "multi_season": [
+            0.42778541953232463,
+            1.0
+          ]
+        }
+      }
+    },
+    "6b": {
+      "classes": {
+        "Ia": {
+          "n_sampled": 1500,
+          "n_with_pre_explosion_epochs": 1068,
+          "pre_window_definition": "true-flux onset (SIM_MAGOBS)",
+          "n_onset_observed": 1101,
+          "frac_flat_onset": 0.055404178019981834,
+          "frac_pre_explosion_mean_snr_gt2": 0.0,
+          "n_with_epochs_after_peak_plus300d": 506,
+          "frac_late_mean_snr_gt2": 0.03557312252964427
+        },
+        "CC_II": {
+          "n_sampled": 1500,
+          "n_with_pre_explosion_epochs": 1083,
+          "pre_window_definition": "true-flux onset (SIM_MAGOBS)",
+          "n_onset_observed": 1114,
+          "frac_flat_onset": 0.19389587073608616,
+          "frac_pre_explosion_mean_snr_gt2": 0.0,
+          "n_with_epochs_after_peak_plus300d": 467,
+          "frac_late_mean_snr_gt2": 0.06852248394004283
+        },
+        "CC_Ibc": {
+          "n_sampled": 1500,
+          "n_with_pre_explosion_epochs": 1020,
+          "pre_window_definition": "true-flux onset (SIM_MAGOBS)",
+          "n_onset_observed": 1060,
+          "frac_flat_onset": 0.059433962264150944,
+          "frac_pre_explosion_mean_snr_gt2": 0.0,
+          "n_with_epochs_after_peak_plus300d": 499,
+          "frac_late_mean_snr_gt2": 0.03206412825651302
+        },
+        "Iax": {
+          "n_sampled": 1500,
+          "n_with_pre_explosion_epochs": 1008,
+          "pre_window_definition": "true-flux onset (SIM_MAGOBS)",
+          "n_onset_observed": 1060,
+          "frac_flat_onset": 0.03490566037735849,
+          "frac_pre_explosion_mean_snr_gt2": 0.0,
+          "n_with_epochs_after_peak_plus300d": 497,
+          "frac_late_mean_snr_gt2": 0.03621730382293763
+        },
+        "91bg": {
+          "n_sampled": 1500,
+          "n_with_pre_explosion_epochs": 1135,
+          "pre_window_definition": "true-flux onset (SIM_MAGOBS)",
+          "n_onset_observed": 1180,
+          "frac_flat_onset": 0.044915254237288135,
+          "frac_pre_explosion_mean_snr_gt2": 0.0,
+          "n_with_epochs_after_peak_plus300d": 523,
+          "frac_late_mean_snr_gt2": 0.1147227533460803
+        },
+        "SLSN": {
+          "n_sampled": 1500,
+          "n_with_pre_explosion_epochs": 511,
+          "pre_window_definition": "true-flux onset (SIM_MAGOBS)",
+          "n_onset_observed": 569,
+          "frac_flat_onset": 0.08963093145869948,
+          "frac_pre_explosion_mean_snr_gt2": 0.0,
+          "n_with_epochs_after_peak_plus300d": 499,
+          "frac_late_mean_snr_gt2": 0.42084168336673344
+        },
+        "TDE": {
+          "n_sampled": 1500,
+          "n_with_pre_explosion_epochs": 691,
+          "pre_window_definition": "true-flux onset (SIM_MAGOBS)",
+          "n_onset_observed": 769,
+          "frac_flat_onset": 0.07932379713914174,
+          "frac_pre_explosion_mean_snr_gt2": 0.0,
+          "n_with_epochs_after_peak_plus300d": 484,
+          "frac_late_mean_snr_gt2": 0.014462809917355372
+        },
+        "AGN": {
+          "n_sampled": 1500,
+          "n_with_pre_explosion_epochs": 0,
+          "pre_window_definition": "true-flux onset (SIM_MAGOBS)",
+          "n_onset_observed": 0,
+          "frac_flat_onset": null,
+          "frac_pre_explosion_mean_snr_gt2": null,
+          "n_with_epochs_after_peak_plus300d": 831,
+          "frac_late_mean_snr_gt2": 0.789410348977136,
+          "n_multi_season": 730,
+          "frac_multi_season": 0.4866666666666667,
+          "season_mean_chi2red_median": 39.891952036249876,
+          "frac_season_chi2red_gt5": 0.763013698630137
+        }
+      }
+    },
+    "8": {
+      "bytes": {
+        "raw SNANA output (`$DATA/snana/SIMOUT`, all products incl. pilots / Phase 0b)": 16898600225,
+        "processed DECam v1 (`$DATA/data/processed/snana_decam_v1`)": 20501580045,
+        "other processed (`data/processed/snana_pip_d5yr_sim_v2`)": 80402073,
+        "other processed (`data/processed/scratch_phase0b`)": 110929089
+      },
+      "total_bytes": 37591511432,
+      "budget_bytes": 45000000000.0,
+      "pass": true
+    },
+    "9": {
+      "SNANA + SNDATA_ROOT + PLAsTiCC installed; snana_env.sh documented": {
+        "pass": true,
+        "evidence": "`scripts/sims/snana_env.sh`; SNANA v12_02g-76-gb8c70e42"
+      },
+      "Phase 0b reproduction within tolerance": {
+        "pass": true,
+        "evidence": "phase0b.json overall_pass=True (strict=False: host-z missing explained by the SNANA zHOST change); independent cross-check True (26 quantities, 0 disagree)"
+      },
+      "decam_v1 inputs + CHANGES.md": {
+        "pass": true,
+        "evidence": "`sims/snana/decam_v1` (9 input files, label_map.json, CHANGES.md)"
+      },
+      "Window: multi-season within \u00b15 pp of real": {
+        "pass": true,
+        "evidence": "46.1% vs real Track A"
+      },
+      "Window: first-epoch median within \u00b110%": {
+        "pass": true,
+        "evidence": "-56.7 d"
+      },
+      "Window: span median within \u00b110%": {
+        "pass": true,
+        "evidence": "179.7 d"
+      },
+      "AGN / SLSN / TDE present and sane": {
+        "pass": true,
+        "evidence": "AGN 216,141, SLSN 161,134, TDE 158,466; pre-onset flux AGN \u2013, SLSN 0.0%, TDE 0.0%; AGN season-mean \u03c7\u00b2\u03bd median 40"
+      },
+      "Label map tested; every row labelled": {
+        "pass": true,
+        "evidence": "0 unresolved rows; tests/test_snana_sim.py"
+      },
+      "Four products generated + ingested (manifest)": {
+        "pass": true,
+        "evidence": "train 2,991,407, val 149,828, test_datalike 48,637, test_speclike 195,857; failures: 0"
+      },
+      "Footprint \u2264 45 GB": {
+        "pass": true,
+        "evidence": "37.6 GB"
+      },
+      "pytest green": {
+        "pass": true,
+        "evidence": "367 passed, 19 skipped, 0 failed"
+      },
+      "Validation report with gates and numbers": {
+        "pass": true,
+        "evidence": "this document + JSON"
+      }
+    },
+    "7": {
+      "items": [
+        "**AGN amplitude / colour:** accepted spec-like AGN peak S/N 48.9 vs real spec (train split, N = 30) 28.3 \u2013 above real; peak mag 20.86 vs 21.85; median fraction of epochs at S/N > 3 0.97 (data-like 0.60) vs real spec AGN 0.84 (all 50) / 0.83 (train 30); g\u2212r at peak -0.21 vs -0.14; multi-season 51.6% vs 60.0%. The spec-like AGN are brighter than the real spectroscopic AGN (the AGN rate / spec-efficiency calibration admits brighter AGN); the AGN luminosity function is not tuned to DES.",
+        "**AGN rate is calibrated, not physical:** SNANA has no AGN rate model; production writes 470 AGN per data-like realization, tuned so the pilot spec-like AGN/Ia ratio approaches the real spec sample (49/353).",
+        "**Cadence library:** data-like clean epochs per LC median 104 vs 96 for all real objects (+8%); bands per night 3.62 vs 2.97 \u2013 SIMLIB cadence, top domain-classifier features; mitigated only by epoch-dropout augmentation.",
+        "**Class-dependent host-z missingness (no HOSTLIB weight maps for AGN / SLSN / TDE):** train, 0.4 < z \u2264 0.6: 91bg 17%, AGN 57%, CC_II 42%, CC_Ibc 36%, Ia 30%, Iax 31%, SLSN 59%, TDE 56%. Use `hostz_inputs(policy='all_available' | 'missing_at_random')` for des_matched training.",
+        "**CC_II flat true onset** 19.4% of LCs with an observed onset (flag threshold 20%; V19 II templates begin near their first phase without a rise).",
+        "**No M-dwarf flares** (LCLIB is LSST-band only; ELAsTiCC flare library not installed); real spec sample has 2 M-stars. KN / ILOT / CaRT / PISN excluded by decision.",
+        "**Two local SNANA patches** on b8c70e42 (`sims/snana/decam_v1/patches/snana_decam_v1_local.patch`): (1) `GENRANGE_TOBS` observer-frame window honoured in `set_SIMLIB_MJDrange`; (2) `gensed_AGN.py` seeded from RANSEED (upstream seed 0 = identical AGN draws in every job) plus the v1b AGN.INFO keys `sf_scale` / `ref_quantile`.",
+        "**SNDATA_ROOT version:** SNDATA_ROOT_2026-11-03 (Zenodo record 23934400, concept 4015325) (newer than the DES-SN5YR release; Dovekie calibration, public SALT3.DOVEKIE).",
+        "**phot_all features the sims cannot supply:** `hostgal_magerr_r` (0% populated in the sim HEAD); only partially: `hostgal2_ddlr`, `hostgal2_present`; HOST_SIM_COMPATIBLE excludes all of them (see \u00a72b).",
+        "**Hostless / NMATCH behaviour change vs PIP:** current SNANA fails the zHOST trigger for hostless events, so hostless objects are rarer and only get a redshift via spec-confirmation (spec-like product); DECam v1 hostless 5.4% (PIP 6.8%), NMATCH > 1 7.4% (all splits; real 9.4%, PIP 0%).",
+        "**Augmentation outliers are independent per epoch:** real negative outliers cluster in a minority of light curves; the \u00a74.7 augmentation reproduces the pooled rate (calibrated on this sample) but not the per-LC clustering.",
+        "PHOTFLAG: sims set only bit(s) 4096; real data use 11 bits and reject 2.3% (Track A) / 1.0% (all) of epochs via `& 1016`. Use the seeded `AugmentConfig(photflag_bits=True)` at training time (OFF in stored arrays).",
+        "Negative-flux outliers: per-LC fraction of epochs with S/N < \u22123, p95 = 0.008 in the DECam v1 data-like sample (Gaussian noise + AGN dips only); real p95 0.022 (Track A) / 0.058 (all). `AugmentConfig(outliers=True)` reproduces the pooled rate at training time.",
+        "SNTYPE in the sims is the survey type (1 / 101 / 1xx for every model) and is stored only as `snana_sntype`; labels come from SIM_TYPE_INDEX + the NON1A template table (`label_source`).",
+        "PEAKMJD-relative metrics use the HEAD `PEAKMJD` (simulated peak in sims, SNANA fit in real data).",
+        "Host-z comparisons use observed `HOSTGAL_SPECZ`; real Track A host-z presence (98.8%) is a spec-selected subsample, the full real catalog has ~42% presence.",
+        "DECam v1 AGN multi-season fraction 48.7% vs real spec AGN 46.0%; season-mean \u03c7\u00b2\u03bd median 40 (they do vary across seasons).",
+        "`zhost_eff_pass` decodes SIM_SEARCHEFF_MASK bit 4 (zHOST path). test_speclike rows are spec-confirmed (mask 11: bits 1+2+8) so bit 4 is 0 there although a redshift exists; use `sim_searcheff_mask & 8` for 'any zSPEC'."
+      ]
+    },
+    "_feature_supply_no": [
+      [
+        "hostgal_magerr_r"
+      ]
+    ],
+    "_feature_supply_partial": [
+      [
+        "hostgal2_ddlr"
+      ],
+      [
+        "hostgal2_present"
+      ]
+    ]
+  },
+  "figures": [
+    "figures/sims/s2_window_noise_hists.png",
+    "figures/sims/s3_datalike_vs_real_population.png",
+    "figures/sims/s4_domain_classifier_importance.png",
+    "figures/sims/s6_class_conditional.png",
+    "figures/sims/s6b_class_phase_envelopes.png"
+  ]
+}

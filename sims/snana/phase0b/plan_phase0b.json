@@ -1,0 +1,104 @@
+{
+ "description": "Phase 0b: UNMODIFIED public DES-SN5YR (Dovekie nominal) sim inputs from $SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim with the 1_SIMULATIONS/*/config.yml GLOBAL overrides (cosmology, Dovekie KCOR, SALT3.DOVEKIE, SIMSED_USE_BINARY 257). Data-like rates: NGEN_SEASON 1 == PIPPIN NGEN_UNIT 1. 3 realizations per model.",
+ "groups": [
+  {
+   "name": "ia",
+   "input": "$SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim/sim_ia_salt_des5yr.input",
+   "genversion": "PHASE0B_D5YR_DATADESSIM_IA",
+   "njobs": 3,
+   "ranseed_base": 23488001,
+   "ngen": {
+    "NGENTOT_LC": "0",
+    "NGEN_SEASON": "1.0"
+   },
+   "overrides": {
+    "OMEGA_MATTER": "0.315",
+    "OMEGA_LAMBDA": "0.685",
+    "W0_LAMBDA": "-1.0",
+    "H0": "70.0",
+    "KCOR_FILE": "$SNDATA_ROOT/kcor/Dovekie/calib_DES-SN5YR_DES.fits.gz",
+    "GENMODEL": "$SNDATA_ROOT/models/SALT3/SALT3.DOVEKIE"
+   }
+  },
+  {
+   "name": "iax",
+   "input": "$SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim/sim_iax_dust.input",
+   "genversion": "PHASE0B_D5YR_DATADESSIM_CC_IAX",
+   "njobs": 3,
+   "ranseed_base": 23488101,
+   "ngen": {
+    "NGENTOT_LC": "0",
+    "NGEN_SEASON": "1.0"
+   },
+   "overrides": {
+    "OMEGA_MATTER": "0.315",
+    "OMEGA_LAMBDA": "0.685",
+    "W0_LAMBDA": "-1.0",
+    "H0": "70.0",
+    "KCOR_FILE": "$SNDATA_ROOT/kcor/Dovekie/calib_DES-SN5YR_DES.fits.gz",
+    "SIMSED_USE_BINARY": "257",
+    "SIMSED_PATH_BINARY": "$PLASTICC_MODELS/SIMSED_BINARIES/config_DES_Dovekie"
+   }
+  },
+  {
+   "name": "91bg",
+   "input": "$SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim/sim_ia91bg.input",
+   "genversion": "PHASE0B_D5YR_DATADESSIM_CC_91BG",
+   "njobs": 3,
+   "ranseed_base": 23488201,
+   "ngen": {
+    "NGENTOT_LC": "0",
+    "NGEN_SEASON": "1.0"
+   },
+   "overrides": {
+    "OMEGA_MATTER": "0.315",
+    "OMEGA_LAMBDA": "0.685",
+    "W0_LAMBDA": "-1.0",
+    "H0": "70.0",
+    "KCOR_FILE": "$SNDATA_ROOT/kcor/Dovekie/calib_DES-SN5YR_DES.fits.gz",
+    "SIMSED_USE_BINARY": "257",
+    "SIMSED_PATH_BINARY": "$PLASTICC_MODELS/SIMSED_BINARIES/config_DES_Dovekie"
+   }
+  },
+  {
+   "name": "ii",
+   "input": "$SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim/sim_ii_v19_li11revised_nodust.input",
+   "genversion": "PHASE0B_D5YR_DATADESSIM_CC_II",
+   "njobs": 3,
+   "ranseed_base": 23488301,
+   "ngen": {
+    "NGENTOT_LC": "0",
+    "NGEN_SEASON": "1.0"
+   },
+   "overrides": {
+    "OMEGA_MATTER": "0.315",
+    "OMEGA_LAMBDA": "0.685",
+    "W0_LAMBDA": "-1.0",
+    "H0": "70.0",
+    "KCOR_FILE": "$SNDATA_ROOT/kcor/Dovekie/calib_DES-SN5YR_DES.fits.gz",
+    "SIMSED_USE_BINARY": "257",
+    "SIMSED_PATH_BINARY": "$PLASTICC_MODELS/SIMSED_BINARIES/config_DES_Dovekie"
+   }
+  },
+  {
+   "name": "ibc",
+   "input": "$SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim/sim_ibc_v19_li11revised_nodust.input",
+   "genversion": "PHASE0B_D5YR_DATADESSIM_CC_IBC",
+   "njobs": 3,
+   "ranseed_base": 23488401,
+   "ngen": {
+    "NGENTOT_LC": "0",
+    "NGEN_SEASON": "1.0"
+   },
+   "overrides": {
+    "OMEGA_MATTER": "0.315",
+    "OMEGA_LAMBDA": "0.685",
+    "W0_LAMBDA": "-1.0",
+    "H0": "70.0",
+    "KCOR_FILE": "$SNDATA_ROOT/kcor/Dovekie/calib_DES-SN5YR_DES.fits.gz",
+    "SIMSED_USE_BINARY": "257",
+    "SIMSED_PATH_BINARY": "$PLASTICC_MODELS/SIMSED_BINARIES/config_DES_Dovekie"
+   }
+  }
+ ]
+}

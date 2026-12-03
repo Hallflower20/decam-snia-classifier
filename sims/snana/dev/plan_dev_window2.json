@@ -1,0 +1,61 @@
+{
+ "description": "window tuning round 2",
+ "groups": [
+  {
+   "name": "E",
+   "input": "../decam_v1/sim_decam_v1_ia.input",
+   "genversion": "DEV_WIN_E_IA",
+   "njobs": 1,
+   "ranseed_base": 991101,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-60 300"
+   }
+  },
+  {
+   "name": "F",
+   "input": "../decam_v1/sim_decam_v1_ia.input",
+   "genversion": "DEV_WIN_F_IA",
+   "njobs": 1,
+   "ranseed_base": 991102,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-70 300"
+   }
+  },
+  {
+   "name": "G",
+   "input": "../decam_v1/sim_decam_v1_ia.input",
+   "genversion": "DEV_WIN_G_IA",
+   "njobs": 1,
+   "ranseed_base": 991103,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-70 290"
+   }
+  },
+  {
+   "name": "H",
+   "input": "../decam_v1/sim_decam_v1_ia.input",
+   "genversion": "DEV_WIN_H_IA",
+   "njobs": 1,
+   "ranseed_base": 991104,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-80 300"
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+# DECam-ELAsTiCC v1 model file 'iax' (non-Ia for the binary label).
+# Base: $SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/sim/sim_iax_dust.input (SNDATA_ROOT_2026-11-03), copied verbatim except:
+#   GENVERSION / NGENTOT_LC removed (set per job); INPUT_FILE_INCLUDE -> sim_decam_v1_survey.input;
+#   SIMSED_USE_BINARY / SIMSED_PATH_BINARY as in the Pippin GLOBAL override (257, config_DES_Dovekie) where SIMSED.
+# ----------------------------------------------------------------------------------------------
+
+
+# SN~Iax from Saurabh
+GENTYPE:  11
+
+
+
+## M. Vincenzi updated this on Dec 2021 to match Vincenzi et al. 2020 and to use the 
+## new binary files created using make_simsed_binaries.py
+GENMODEL: $PLASTICC_ROOT/model_libs_updates/SIMSED.SNIax
+
+SIMSED_USE_BINARY:   257   # Pippin GLOBAL override (upstream base file: 1)
+SIMSED_PATH_BINARY:  $PLASTICC_MODELS/SIMSED_BINARIES/config_DES_Dovekie   # Pippin GENOPT override
+HOSTLIB_WGTMAP_FILE: $SNDATA_ROOT/simlib/DES/DES-SN5YR_WGTmaps/DES-SN5YR_DES_TypeIax.WGT
+
+# Volumetric rate
+DNDZ: MD14  6.0E-6      # MD14 SFR(z), with 6E-6/yr/Mpc^3 at z=0
+
+# random pick of each SED sequence
+SIMSED_GRIDONLY:  Iax_INDEX
+
+## M. Vincenzi updated this to match Vincenzi et al 2020
+GENRANGE_AV: 0.001 3.
+GENTAU_AV: 1.7
+GENSIG_AV: 0.6
+GENRATIO_AV0: 4.
+
+GENPEAK_RV: 3.1
+GENRANGE_RV: 3.0 3.2
+
+
+# [V1-03] observer-frame window + upstream z range and SNRMAX cut (moved here from the survey include)
+GENRANGE_TOBS:   -60  300    # [V1-03] tuned on real DES SMP (main window; 18% of jobs use previous-season windows, see CHANGES.md)
+GENRANGE_REDSHIFT:  0.05  1.3
+CUTWIN_SNRMAX:   3 griz 2 -20. 60.
+
+INPUT_FILE_INCLUDE: sim_decam_v1_survey.input

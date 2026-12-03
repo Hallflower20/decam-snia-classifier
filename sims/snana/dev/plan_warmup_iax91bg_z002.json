@@ -1,0 +1,5 @@
+{"description": "rebuild Iax/91bg SIMSED binaries for z 0.02-1.3 (superset of all v1 uses; the phase0b binaries covered 0.05-1.3 only)",
+ "groups": [
+  {"name": "iax", "input": "../decam_v1/sim_decam_v1_iax.input", "genversion": "DEV_WARMUP_IAX_Z002", "njobs": 1, "ranseed_base": 993001, "ngen": {"NGENTOT_LC": "20", "NGEN_SEASON": "0"}, "overrides": {"GENRANGE_REDSHIFT": "0.02 1.3"}},
+  {"name": "91bg", "input": "../decam_v1/sim_decam_v1_91bg.input", "genversion": "DEV_WARMUP_91BG_Z002", "njobs": 1, "ranseed_base": 993101, "ngen": {"NGENTOT_LC": "20", "NGEN_SEASON": "0"}, "overrides": {"GENRANGE_REDSHIFT": "0.02 1.3"}}
+ ]}

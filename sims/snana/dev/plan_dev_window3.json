@@ -1,0 +1,89 @@
+{
+ "description": "window redesign round 3 (main end, previous-season fixed-length windows)",
+ "groups": [
+  {
+   "name": "M285",
+   "input": "../decam_v1/sim_decam_v1_ia.input",
+   "genversion": "DEV_WIN2_M285_IA",
+   "njobs": 1,
+   "ranseed_base": 995001,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-60 285"
+   }
+  },
+  {
+   "name": "M290",
+   "input": "../decam_v1/sim_decam_v1_ia.input",
+   "genversion": "DEV_WIN2_M290_IA",
+   "njobs": 1,
+   "ranseed_base": 995002,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-60 290"
+   }
+  },
+  {
+   "name": "P230",
+   "input": "../decam_v1/sim_decam_v1_ia.input",
+   "genversion": "DEV_WIN2_P230_IA",
+   "njobs": 1,
+   "ranseed_base": 995003,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-230 155"
+   }
+  },
+  {
+   "name": "P270",
+   "input": "../decam_v1/sim_decam_v1_ia.input",
+   "genversion": "DEV_WIN2_P270_IA",
+   "njobs": 1,
+   "ranseed_base": 995004,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-270 115"
+   }
+  },
+  {
+   "name": "P310",
+   "input": "../decam_v1/sim_decam_v1_ia.input",
+   "genversion": "DEV_WIN2_P310_IA",
+   "njobs": 1,
+   "ranseed_base": 995005,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-310 75"
+   }
+  },
+  {
+   "name": "P350",
+   "input": "../decam_v1/sim_decam_v1_ia.input",
+   "genversion": "DEV_WIN2_P350_IA",
+   "njobs": 1,
+   "ranseed_base": 995006,
+   "ngen": {
+    "NGENTOT_LC": "4000",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENRANGE_TOBS": "-350 35"
+   }
+  }
+ ]
+}

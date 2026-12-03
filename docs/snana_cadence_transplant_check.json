@@ -1,0 +1,62 @@
+{
+ "n_real_val": 2870,
+ "n_sim": 11986,
+ "n_transplanted": 11909,
+ "median_fraction_of_epochs_kept": 0.7295081967213115,
+ "medians": {
+  "n_epochs": {
+   "real": 96.0,
+   "sim_raw": 104.0,
+   "sim_transplant": 73.0
+  },
+  "n_nights": {
+   "real": 29.0,
+   "sim_raw": 33.0,
+   "sim_transplant": 26.0
+  },
+  "bands_per_night": {
+   "real": 3.350496277915633,
+   "sim_raw": 3.6666666666666665,
+   "sim_transplant": 2.7083333333333335
+  },
+  "span": {
+   "real": 178.64600000000064,
+   "sim_raw": 178.64700317382812,
+   "sim_transplant": 159.75599670410156
+  },
+  "max_gap": {
+   "real": 24.0,
+   "sim_raw": 17.0,
+   "sim_transplant": 13.0
+  },
+  "med_night_dt": {
+   "real": 6.0,
+   "sim_raw": 5.0,
+   "sim_transplant": 5.0
+  },
+  "frac_g": {
+   "real": 0.25,
+   "sim_raw": 0.24793388429752067,
+   "sim_transplant": 0.25396825396825395
+  },
+  "frac_z": {
+   "real": 0.256198347107438,
+   "sim_raw": 0.25,
+   "sim_transplant": 0.2545454545454545
+  },
+  "err_faint_med": {
+   "real": 8.34538221359253,
+   "sim_raw": 8.383345127105713,
+   "sim_transplant": 8.117448806762695
+  },
+  "t_first_minus_peak": {
+   "real": -53.03200000000288,
+   "sim_raw": -56.81650161743164,
+   "sim_transplant": -47.871002197265625
+  }
+ },
+ "domain_auc_sim_raw_all": 0.7977531568479137,
+ "domain_auc_sim_raw_cadence_only": 0.769210870870836,
+ "domain_auc_sim_transplant_all": 0.739001203376476,
+ "domain_auc_sim_transplant_cadence_only": 0.7085484933217434
+}

@@ -1,0 +1,257 @@
+{
+ "description": "AGN variant grid (sf_scale, ref_quantile), spec-like envelope selection",
+ "groups": [
+  {
+   "name": "ctrl_0",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_CTRL_T0",
+   "njobs": 1,
+   "ranseed_base": 994001,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/ctrl",
+    "GENRANGE_MJD": "56700 57200",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "ctrl_1",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_CTRL_T1",
+   "njobs": 1,
+   "ranseed_base": 994002,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/ctrl",
+    "GENRANGE_MJD": "57450 57950",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s07q00_0",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S07Q00_T0",
+   "njobs": 1,
+   "ranseed_base": 994011,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s07q00",
+    "GENRANGE_MJD": "56700 57200",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s07q00_1",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S07Q00_T1",
+   "njobs": 1,
+   "ranseed_base": 994012,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s07q00",
+    "GENRANGE_MJD": "57450 57950",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s07q10_0",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S07Q10_T0",
+   "njobs": 1,
+   "ranseed_base": 994021,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s07q10",
+    "GENRANGE_MJD": "56700 57200",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s07q10_1",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S07Q10_T1",
+   "njobs": 1,
+   "ranseed_base": 994022,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s07q10",
+    "GENRANGE_MJD": "57450 57950",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s05q00_0",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S05Q00_T0",
+   "njobs": 1,
+   "ranseed_base": 994031,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s05q00",
+    "GENRANGE_MJD": "56700 57200",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s05q00_1",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S05Q00_T1",
+   "njobs": 1,
+   "ranseed_base": 994032,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s05q00",
+    "GENRANGE_MJD": "57450 57950",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s05q10_0",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S05Q10_T0",
+   "njobs": 1,
+   "ranseed_base": 994041,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s05q10",
+    "GENRANGE_MJD": "56700 57200",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s05q10_1",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S05Q10_T1",
+   "njobs": 1,
+   "ranseed_base": 994042,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s05q10",
+    "GENRANGE_MJD": "57450 57950",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s05q25_0",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S05Q25_T0",
+   "njobs": 1,
+   "ranseed_base": 994051,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s05q25",
+    "GENRANGE_MJD": "56700 57200",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s05q25_1",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S05Q25_T1",
+   "njobs": 1,
+   "ranseed_base": 994052,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s05q25",
+    "GENRANGE_MJD": "57450 57950",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s035q05_0",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S035Q05_T0",
+   "njobs": 1,
+   "ranseed_base": 994061,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s035q05",
+    "GENRANGE_MJD": "56700 57200",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  },
+  {
+   "name": "s035q05_1",
+   "input": "../decam_v1/sim_decam_v1_agn.input",
+   "genversion": "DEV_AGNV_S035Q05_T1",
+   "njobs": 1,
+   "ranseed_base": 994062,
+   "ngen": {
+    "NGENTOT_LC": "2500",
+    "NGEN_SEASON": "0"
+   },
+   "overrides": {
+    "GENMODEL": "AGN ../dev/agn_variants/s035q05",
+    "GENRANGE_MJD": "57450 57950",
+    "GENRANGE_TOBS": "0 500",
+    "APPLY_SEARCHEFF_OPT": "3",
+    "SEARCHEFF_SPEC_FILE": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT"
+   }
+  }
+ ]
+}

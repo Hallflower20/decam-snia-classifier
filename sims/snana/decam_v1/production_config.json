@@ -1,0 +1,55 @@
+{
+ "train_written_total": 3000000,
+ "val_written_total": 150000,
+ "class_fractions": {
+  "IA": 0.5,
+  "II": 0.1667,
+  "IBC": 0.1,
+  "IAX": 0.0333,
+  "91BG": 0.0333,
+  "AGN": 0.0667,
+  "SLSN": 0.05,
+  "TDE": 0.05
+ },
+ "train_z": {
+  "IA": "0.02 1.3",
+  "IAX": "0.02 0.9",
+  "91BG": "0.02 0.9",
+  "II": "0.02 0.9",
+  "IBC": "0.02 0.9",
+  "SLSN": "0.05 2.0",
+  "TDE": "0.02 1.5",
+  "AGN": "0.05 2.0"
+ },
+ "train_eff": {
+  "IA": 0.3462877930835607,
+  "IAX": 0.13943587014369346,
+  "91BG": 0.29329216952006737,
+  "II": 0.17614066478563073,
+  "IBC": 0.1659822217601497,
+  "SLSN": 0.6181962653953119,
+  "TDE": 0.30703125,
+  "AGN": 0.36907919666540356
+ },
+ "max_written_per_job": 25000,
+ "datalike_nreal": 5,
+ "datalike_agn_written_per_real": 580,
+ "agn_eff_datalike": 0.3492063492063492,
+ "datalike_agn_jobs_per_real": 12,
+ "speclike_target_accepted": 200000,
+ "speclike_accepted_per_season": 398.43765,
+ "speclike_z": {
+  "IA": "0.05 1.0",
+  "IAX": "0.05 0.6",
+  "91BG": "0.05 0.6",
+  "II": "0.05 0.6",
+  "IBC": "0.05 0.6",
+  "SLSN": "0.05 2.0",
+  "TDE": "0.02 1.0",
+  "AGN": "0.05 2.0"
+ },
+ "speclike_seasons_per_job": 10.0,
+ "envelope_file": "../decam_v1/spec_eff/SEARCHEFF_SPEC_DECAM_V1_ENVELOPE_i.DAT",
+ "pilot_fraction": 0.01,
+ "train_scale": 1.0
+}

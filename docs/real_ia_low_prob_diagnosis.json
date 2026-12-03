@@ -1,0 +1,344 @@
+{
+ "fitter": "sncosmo 2.13.2, SALT3.DOVEKIE (DES-SN5YR 2_LCFIT_MODEL), CCM89 MW dust, no model covariance, rest phase -15..45; templates: V19_CC_noHostXT (all), SIMSED 91bg (35), SIMSED Iax (80 of 1000), free t0/amp/host E(B-V)",
+ "M_B_ref_from_real_HD_Ia": -19.241845214500323,
+ "alpha": 0.15,
+ "beta": 3.1,
+ "real_HD_Ia_rchi2_q50_90_99": [
+  1.38,
+  4.54,
+  29.27
+ ],
+ "sim_v1_train_Ia_fitted_n": 1895,
+ "objects": {
+  "1277971": {
+   "z": 0.1995,
+   "x1": -0.347,
+   "x1_err": 0.068,
+   "c": 0.627,
+   "c_err": 0.013,
+   "chisq": 5971.3,
+   "ndof": 38,
+   "mB": 22.198,
+   "HR": -0.502,
+   "sim_frac_rchi2_ge": 0.0,
+   "sim_frac_c_ge": 0.0348,
+   "zfree": {
+    "z": 0.445,
+    "x1": 0.64,
+    "c": 0.206,
+    "chisq": 1256.8,
+    "ndof": 34
+   },
+   "best_templates": [
+    {
+     "name": "SED-Iax-0000",
+     "cls": "Iax",
+     "chisq": 255.7,
+     "ndof": 44,
+     "hostebv": 0.12,
+     "MB_intrinsic": -18.65
+    },
+    {
+     "name": "V19_823_SN2007gr",
+     "cls": "Ic",
+     "chisq": 1267.68,
+     "ndof": 44,
+     "hostebv": 0.0,
+     "MB_intrinsic": -18.23
+    },
+    {
+     "name": "V19_815_SN2004gv",
+     "cls": "Ib",
+     "chisq": 1612.6,
+     "ndof": 44,
+     "hostebv": 0.0,
+     "MB_intrinsic": -17.84
+    },
+    {
+     "name": "V19_829_SN2008aq",
+     "cls": "IIb",
+     "chisq": 2070.87,
+     "ndof": 44,
+     "hostebv": 0.0,
+     "MB_intrinsic": -18.05
+    }
+   ],
+   "verdict": "not a sim coverage gap in normal-Ia parameters: SALT3 cannot fit the shape at any z (g drops ~3 mag in ~20 rest d while riz stay broad); SN Iax template fits 23x better in chi2 -> plausible label issue (Iax / peculiar Ia), the sim already has Iax as non-Ia"
+  },
+  "1879525": {
+   "z": 0.2217,
+   "x1": 2.553,
+   "x1_err": 0.081,
+   "c": 0.3,
+   "c_err": 0.007,
+   "chisq": 2898.8,
+   "ndof": 95,
+   "mB": 21.407,
+   "HR": -0.099,
+   "sim_frac_rchi2_ge": 0.0009,
+   "sim_frac_c_ge": 0.1092,
+   "zfree": {
+    "z": 0.454,
+    "x1": 5.0,
+    "c": 0.118,
+    "chisq": 1024.7,
+    "ndof": 82
+   },
+   "best_templates": [
+    {
+     "name": "V19_860_SN2013ej",
+     "cls": "II",
+     "chisq": 2133.51,
+     "ndof": 112,
+     "hostebv": 0.0,
+     "MB_intrinsic": -18.76
+    },
+    {
+     "name": "V19_825_SN2007pk",
+     "cls": "IIn",
+     "chisq": 2587.16,
+     "ndof": 112,
+     "hostebv": 0.12,
+     "MB_intrinsic": -19.14
+    },
+    {
+     "name": "SED-Iax-0732",
+     "cls": "Iax",
+     "chisq": 2856.64,
+     "ndof": 112,
+     "hostebv": 0.0,
+     "MB_intrinsic": -18.9
+    },
+    {
+     "name": "V19_842_SN2009jf",
+     "cls": "Ib",
+     "chisq": 4126.17,
+     "ndof": 112,
+     "hostebv": 0.0,
+     "MB_intrinsic": -18.57
+    }
+   ],
+   "verdict": "unexplained: SALT3 rchi2 30 (worse than 99.9% of sim Ia), no template fits well; best is a SN II-L (2013ej) template; red/broad riz, fast g; possible misclassification, unverified"
+  },
+  "1470031": {
+   "z": 0.2726,
+   "x1": 0.57,
+   "x1_err": 0.182,
+   "c": 0.194,
+   "c_err": 0.012,
+   "chisq": 445.5,
+   "ndof": 47,
+   "mB": 21.382,
+   "HR": -0.602,
+   "sim_frac_rchi2_ge": 0.0032,
+   "sim_frac_c_ge": 0.1561,
+   "zfree": {
+    "z": 0.425,
+    "x1": 2.25,
+    "c": 0.163,
+    "chisq": 189.9,
+    "ndof": 34
+   },
+   "best_templates": [
+    {
+     "name": "SED-Iax-0516",
+     "cls": "Iax",
+     "chisq": 179.49,
+     "ndof": 52,
+     "hostebv": 0.08,
+     "MB_intrinsic": -19.67
+    },
+    {
+     "name": "V19_828_SN2007Y",
+     "cls": "Ib",
+     "chisq": 365.44,
+     "ndof": 52,
+     "hostebv": 0.0,
+     "MB_intrinsic": -19.34
+    },
+    {
+     "name": "V19_848_SN2011ei",
+     "cls": "IIb",
+     "chisq": 448.89,
+     "ndof": 52,
+     "hostebv": 0.0,
+     "MB_intrinsic": -19.15
+    },
+    {
+     "name": "V19_858_SN2013by",
+     "cls": "II",
+     "chisq": 530.94,
+     "ndof": 52,
+     "hostebv": 0.06,
+     "MB_intrinsic": -19.53
+    }
+   ],
+   "verdict": "unexplained/peculiar: SALT3 rchi2 9.5 (worse than 99.7% of sim Ia at same z), HR -0.60 mag (overluminous); Iax template fits better but implied M_B -19.7 is too bright for Iax; c=0.19 normal"
+  },
+  "1674054": {
+   "z": 0.0522,
+   "x1": -3.198,
+   "x1_err": 0.23,
+   "c": 0.147,
+   "c_err": 0.025,
+   "chisq": 139.9,
+   "ndof": 8,
+   "mB": 18.453,
+   "HR": -0.068,
+   "sim_frac_rchi2_ge": 0.1303,
+   "sim_frac_c_ge": 0.2957,
+   "zfree": {
+    "z": 0.535,
+    "x1": -3.46,
+    "c": -0.409,
+    "chisq": 275.2,
+    "ndof": 7
+   },
+   "best_templates": [
+    {
+     "name": "91BG_ST5_C1",
+     "cls": "91bg",
+     "chisq": 133.08,
+     "ndof": 14,
+     "hostebv": 0.0,
+     "MB_intrinsic": -17.66
+    },
+    {
+     "name": "SED-Iax-0084",
+     "cls": "Iax",
+     "chisq": 152.85,
+     "ndof": 14,
+     "hostebv": 0.0,
+     "MB_intrinsic": -18.48
+    },
+    {
+     "name": "V19_812_SN2004fe",
+     "cls": "Ic",
+     "chisq": 166.36,
+     "ndof": 14,
+     "hostebv": 0.0,
+     "MB_intrinsic": -18.08
+    },
+    {
+     "name": "V19_840_SN2009ip",
+     "cls": "IIn",
+     "chisq": 232.21,
+     "ndof": 14,
+     "hostebv": 0.0,
+     "MB_intrinsic": -18.56
+    }
+   ],
+   "verdict": "data artefact + boundary case: peak epochs in g/i/z rejected (PHOTFLAG 512), fitted x1=-3.2 (sim 1% tail, inside range), 91bg template fits equally well; PROB_SNN 0.37 too"
+  },
+  "1280201": {
+   "z": 0.0168,
+   "x1": 3.055,
+   "x1_err": 0.268,
+   "c": -0.353,
+   "c_err": 0.008,
+   "chisq": 50.3,
+   "ndof": 4,
+   "mB": 15.867,
+   "HR": 2.353,
+   "sim_frac_rchi2_ge": 0.1429,
+   "sim_frac_c_ge": 0.9975,
+   "zfree": {
+    "z": 0.512,
+    "x1": -4.14,
+    "c": -0.6,
+    "chisq": 68216.5,
+    "ndof": 9
+   },
+   "best_templates": [
+    {
+     "name": "SED-Iax-0012",
+     "cls": "Iax",
+     "chisq": 29936.62,
+     "ndof": 9,
+     "hostebv": 0.25,
+     "MB_intrinsic": -19.89
+    },
+    {
+     "name": "V19_816_SN2005bf",
+     "cls": "Ib",
+     "chisq": 43155.03,
+     "ndof": 9,
+     "hostebv": 0.0,
+     "MB_intrinsic": -18.72
+    },
+    {
+     "name": "91BG_ST0_C0",
+     "cls": "91bg",
+     "chisq": 133507.83,
+     "ndof": 9,
+     "hostebv": 0.0,
+     "MB_intrinsic": -19.46
+    },
+    {
+     "name": "V19_806_SN1998bw",
+     "cls": "Ic-BL",
+     "chisq": 245912.48,
+     "ndof": 9,
+     "hostebv": 0.0,
+     "MB_intrinsic": -19.14
+    }
+   ],
+   "verdict": "data artefact: 41/85 epochs rejected (PHOTFLAG 512) incl. the whole rise/peak; clean LC is one isolated g point + tail; z=0.0168 just below sim floor 0.02 (secondary)"
+  },
+  "1782036": {
+   "z": 0.2596,
+   "x1": 5.0,
+   "x1_err": 0.001,
+   "c": 0.537,
+   "c_err": 0.006,
+   "chisq": 15626.7,
+   "ndof": 64,
+   "mB": 21.117,
+   "HR": -1.145,
+   "sim_frac_rchi2_ge": 0.0,
+   "sim_frac_c_ge": 0.0375,
+   "zfree": {
+    "z": 0.524,
+    "x1": 5.0,
+    "c": 0.119,
+    "chisq": 20898.5,
+    "ndof": 53
+   },
+   "best_templates": [
+    {
+     "name": "V19_819_SN2006aa",
+     "cls": "IIn",
+     "chisq": 4422.22,
+     "ndof": 77,
+     "hostebv": 0.2,
+     "MB_intrinsic": -19.97
+    },
+    {
+     "name": "V19_801_ASASSN14jb",
+     "cls": "II",
+     "chisq": 4751.57,
+     "ndof": 77,
+     "hostebv": 0.0,
+     "MB_intrinsic": -19.36
+    },
+    {
+     "name": "V19_842_SN2009jf",
+     "cls": "Ib",
+     "chisq": 15472.33,
+     "ndof": 77,
+     "hostebv": 0.0,
+     "MB_intrinsic": -20.66
+    },
+    {
+     "name": "V19_846_SN2011bm",
+     "cls": "Ic",
+     "chisq": 16730.36,
+     "ndof": 77,
+     "hostebv": 0.0,
+     "MB_intrinsic": -19.15
+    }
+   ],
+   "verdict": "outside sim model space but not normal Ia: SNIa-pec with very slow decline (~1 mag/100 rest d) and M_B~-20; SALT3 rchi2 244, IIn template best -> Ia-CSM-like; no Ia-CSM model in SNANA/PLAsTiCC libs; caught post-peak"
+  }
+ }
+}

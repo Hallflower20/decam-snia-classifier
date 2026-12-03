@@ -1,0 +1,30 @@
+# DECam-ELAsTiCC v1 contaminant: AGN (non-Ia).  GENTYPE 80 (new; = real DES SNTYPE code for AGN).
+# Model: SNANA built-in SED-based damped-random-walk AGN (GENMODEL AGN, $SNANA_DIR/src/gensed_AGN.py via PySEDMODEL,
+#   ELAsTiCC2-era, Sep 2022). SED-based -> integrates through the DES griz filters directly (no LSST->DECam colour
+#   mapping needed). Requires snlc_sim.exe built with USE_PYTHON (see scripts/sims/build_snana.sh).
+#   No AGN.INFO ships with SNANA/SNDATA_ROOT: ours is AGN/AGN.INFO (documented there).
+#   Local patch: gensed_AGN.py seeded from RANSEED (upstream hard-codes seed 0); see patches/.
+# SNANA forces PEAKMJD = GENRANGE_MJD[0] and TREST = [0, MJD range] for AGN, and the difference flux is relative to a
+# template epoch 365 d before the first epoch (DIA-like). To reproduce the real DES SMP windowing (<= 2 seasons
+# around a reference epoch), every AGN job gets its own GENRANGE_MJD (set per job by the plan: windows [T_ref-60, T_ref+300]
+# the plan; T_ref placed inside observing seasons, windows [T_ref-60, T_ref+300] or [T_ref-A, T_ref-A+385] like SNe).
+# CUTWIN_SNRMAX window opened (PEAKMJD is not a peak for AGN). Rate: no AGN rate model -> NGENTOT_LC per job.
+# Nuclear placement (HOSTLIB_FIXRAN_RADIUS 0). Redshift 0.05-2.0 (DES spec AGN reach z~2+).
+GENTYPE:  80
+DNDZ: POWERLAW 1.0E-5 0.0   # constant comoving density (shape only: AGN count is set by NGENTOT_LC)
+GENMODEL: AGN AGN
+GENRANGE_MJD:   56520  57035
+INPUT_FILE_INCLUDE: sim_decam_v1_survey.input
+GENRANGE_TOBS:  0  360
+GENRANGE_REDSHIFT:  0.05  2.0
+CUTWIN_SNRMAX:   3 griz 2 -99999. 99999.
+HOSTLIB_FIXRAN_RADIUS: 0.0
+# [V1b] host-galaxy dust on the AGN SED (exponential AV, tau 0.6, AV<=2): reddens the variability colour from
+# g-r = -0.53 to -0.16..-0.24 (real spec AGN -0.14); not in upstream/ELAsTiCC AGN config.
+GENRANGE_AV:   0.0  2.0
+GENTAU_AV:     0.6
+GENRATIO_AV0:  0.0
+GENPEAK_RV:    3.1
+GENRANGE_RV:   3.0  3.2
+GENSIGMA_RV:   0.0  0.0
+HOSTLIB_STOREPAR: LOGMASS   # needed for LOGMASS in SIMGEN_DUMP (no WGTMAP for AGN)
