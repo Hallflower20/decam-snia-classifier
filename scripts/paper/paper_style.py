@@ -52,7 +52,7 @@ def setup():
         "axes.edgecolor": INK, "axes.labelcolor": INK, "text.color": INK, "xtick.color": INK, "ytick.color": INK,
         "axes.linewidth": 0.8, "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True,
         "ytick.right": True, "axes.spines.top": True, "axes.spines.right": True,
-        "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
+        "axes.grid": False, "axes.axisbelow": True,
         "legend.frameon": True, "legend.framealpha": 1.0, "legend.facecolor": "white", "legend.edgecolor": INK2,
         "legend.fancybox": False, "savefig.dpi": 300, "pdf.fonttype": 42, "ps.fonttype": 42,
         "axes.formatter.useoffset": False, "axes.formatter.use_mathtext": False,
