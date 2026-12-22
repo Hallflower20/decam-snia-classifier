@@ -1,0 +1,157 @@
+\section{Methods} 
+\label{sec:methods}
+
+We compare two approaches to the photometric classification of SNe Ia: a recreation of \texttt{SuperNNova} \citep{moller_supernnova_2020}, a recurrent neural network (RNN) that reads a light curve as a sequence of nightly observations (Section~\ref{sec:snn}), and a new Transformer classifier that treats every photometric epoch as a token (Section~\ref{sec:ttm}). As an external reference, we also apply a Gaussian process (GP) grid model trained on an independent set of simulations (Section~\ref{sec:gp}). Every classifier sees only the light curve itself: no redshift, host-galaxy, Milky Way extinction, or survey-field information is passed to any model. All models are trained, selected, and calibrated using simulated light curves alone (Section~\ref{sec:Data}). The real DES spectroscopic sample is used only for evaluation, and no object in its Locked Test split is used anywhere in this work.
+
+\subsection{Retraining \texttt{SuperNNova}}\label{sec:snn}
+
+\citet{moller_supernnova_2020} developed \texttt{SuperNNova}, a framework for supernova classification with recurrent neural networks. Photometric classification has traditionally relied on matching light curves to templates, an approach that \citet{moller_supernnova_2020} note can introduce biases and underestimate uncertainties. \texttt{SuperNNova} instead learns directly from the multi-band fluxes, requires no light-curve fit, and improves as the training sample grows. The framework consists of a baseline RNN and two Bayesian RNNs, which estimate model uncertainties through Monte Carlo (MC) dropout and Bayes-by-Backprop. Because we focus on classification performance rather than on uncertainty estimates, we recreate only the baseline RNN and retrain it on the same simulations as our Transformer, so that the two architectures are compared on equal footing.
+
+We convert each light curve into a sequence of time steps that hold the photometry in all four filters. Epochs observed within 0.1\,d of the first epoch of a visit are grouped into a single step, and when a band is observed more than once within a step we keep the measurement with the smallest flux uncertainty. Step $k$ is then described by the 13-dimensional vector
+\begin{equation}
+\mathbf{x}_k = \left[\frac{f_{k,b}}{s},\ \frac{\sigma_{k,b}}{s},\ \ln\left(\Delta t_k + 10^{-5}\right),\ o_{k,b}\right]_{b \in \{g,r,i,z\}},
+\label{eq:snn_input}
+\end{equation}
+where $f_{k,b}$ and $\sigma_{k,b}$ are the flux and flux uncertainty in band $b$, $\Delta t_k$ is the time in days since the previous step, and $o_{k,b}$ is a binary flag that marks whether band $b$ was observed. The flux and uncertainty of an unobserved band are set to zero. The fluxes are normalized by a robust per-light-curve scale $s$, the 99th percentile of the absolute fluxes and flux uncertainties of the light curve (the \texttt{cosmo\_quantile} normalization of \texttt{SuperNNova}), and the logarithmic time difference is standardized with the mean and standard deviation of the training set. We keep at most 64 steps. Longer light curves, which are common for multi-season DES objects, are cropped to the 64 steps centered on the step with the brightest flux.
+
+The network is a bidirectional RNN \citep{schuster_bidirectional_1997}, which reads the sequence of steps both forward and backward in time. The hidden states of the last recurrent layer are averaged over all valid steps and passed to a linear layer that outputs the logits for SN Ia and non-Ia. We train two variants. The first uses gated recurrent units \citep[GRU;][]{cho_learning_2014} with two layers of 32 hidden units in each direction ($2.8\times10^{4}$ parameters). The second is larger and uses long short-term memory cells \citep[LSTM;][]{hochreiter_long_1997} with four layers of 64 hidden units in each direction ($3.4\times10^{5}$ parameters). Both apply a dropout rate of 0.05 between recurrent layers. The LSTM variant is trained with random-length truncation, following \citet{moller_supernnova_2020}: every training sequence of $L > 3$ steps is cut to a length drawn uniformly between 3 and $L$, so that the network also learns to classify incomplete light curves.
+
+We train both variants on the 2{,}991{,}407 light curves of the simulated training set (Table~\ref{tab:sim_counts}) for eight epochs with a batch size of 1024. We use the AdamW optimizer \citep{loshchilov_decoupled_2019} with a weight decay of $10^{-4}$. The learning rate increases linearly to $4\times10^{-3}$ over the first 2\% of training and then follows a cosine decay \citep{loshchilov_sgdr_2017} to 2\% of its peak value. The loss is the two-class cross-entropy, with each class weighted inversely to its frequency in the training set, and gradients are clipped to unit norm. Twice per epoch, we compute the area under the receiver operating characteristic (ROC) curve (AUC) on the simulated validation set and keep the weights with the highest value. Training took 11 and 14 minutes for the GRU and LSTM variants, respectively, on a single NVIDIA A100 GPU.
+
+\subsection{Tokenized Transformer Model}\label{sec:ttm}
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/architecture_blocks.pdf}
+\caption{Diagram of the Transformer's architecture, with zoomed-in views of the token embedding (bottom left) and of the repeated encoder block (bottom right). Each clean epoch of a light curve becomes one token, so $N \leq 256$ is the number of epochs; the extra token is the summary token built from the eight light-curve-level features $\mathbf{g}$. The layer normalization after the last encoder block is separate from the two inside each block and has its own learned parameters. The classifier output is the Platt-calibrated binary $P(\mathrm{Ia})$, and the final classifier averages it over the five cross-validation models. The 10-class and auxiliary heads shape the latent representation during training, and the 10-class probabilities give the confusion matrices of Figure~\ref{fig:confusion}. The reconstruction head, used only in self-supervised pre-training (Section~\ref{sec:ssl}), is not shown. The height of each slab indicates the sequence or vector length and its width the number of channels; slabs are not to scale, and the slanted faces are for visualization only. Table~\ref{tab:architecture} lists every layer with its parameter count.}
+\label{fig:architecture}
+\end{figure*}
+
+An RNN reads a light curve one step at a time and must carry what it has learned about the early epochs forward in a hidden state of fixed size. The \texttt{SuperNNova} input also fixes the time resolution to one step per night and the length to 64 steps, so the long, multi-season DES light curves must be cropped, and bands missing from a night are filled with zeros. To avoid these limitations, we developed a Transformer encoder classifier \citep{vaswani_attention_2017}. Self-attention lets every observation interact directly with every other observation, regardless of how far apart in time or in which filter they were taken. Figure~\ref{fig:architecture} shows the architecture, Table~\ref{tab:architecture} in Appendix~\ref{app:architecture} lists every layer with its output shape and number of parameters, and Table~\ref{tab:hyperparams} lists the training settings.
+
+\subsubsection{Tokenization}\label{sec:tokenization}
+
+We represent each clean epoch of a light curve as one token. Unlike \texttt{SuperNNova}, we do not group epochs into nights or fill in unobserved bands, so a night with observations in four bands becomes four tokens. We keep epochs from all observing seasons, up to a maximum of 256 tokens. Longer light curves are cropped to 256 consecutive epochs, chosen at random during training and centered on the epoch with the highest signal-to-noise ratio (S/N) at inference. Each token $j$ carries the time since the first epoch of the light curve, $\Delta t_j = t_j - t_1$, its band $b_j \in \{g,r,i,z\}$, and four flux features,
+\begin{equation}
+\mathbf{u}_j = \left[\frac{f_j}{s},\ \frac{\sigma_j}{s},\ \sinh^{-1}\frac{f_j}{0.05\,s},\ \mathrm{sgn}(f_j)\ln\!\left(1 + \frac{|f_j|}{\sigma_j}\right)\right],
+\label{eq:tokens}
+\end{equation}
+where $f_j$ and $\sigma_j$ are the flux and its uncertainty, and $s$ is the same robust flux scale used for \texttt{SuperNNova}, computed over all epochs of the light curve. The first two features describe the shape of the light curve and its noise level relative to its brightest epochs, and the normalized flux is clipped to $[-50, 50]$. The inverse hyperbolic sine compresses the dynamic range of the brightest epochs while remaining linear near zero, so the negative fluxes produced by noise and image subtraction are handled without a logarithm. The last feature is a signed logarithmic S/N. Because no time is measured relative to peak, the model needs no estimate of the time of maximum light.
+
+The per-light-curve normalization removes the overall brightness and cadence of an object, so we also compute eight light-curve-level features $\mathbf{g}$: $\log_{10} s$, the logarithm of the median flux uncertainty, the fraction of epochs in each of the four bands, $\ln(1 + N)$, where $N$ is the number of epochs, and $\ln(1 + T)$, where $T$ is the time span of the light curve in days.
+
+\subsubsection{Architecture}\label{sec:tf_arch}
+
+Each token is embedded into a vector of dimension $d = 256$,
+\begin{equation}
+\mathbf{e}_j = \mathrm{LN}\left[\mathrm{MLP}_u(\mathbf{u}_j) + \mathrm{MLP}_t\big[\phi(\Delta t_j)\big] + \mathbf{E}_{b_j}\right],
+\label{eq:embedding}
+\end{equation}
+where LN denotes layer normalization \citep{ba_layer_2016}, $\mathrm{MLP}_u$ and $\mathrm{MLP}_t$ are two-layer perceptrons with Gaussian error linear unit activations \citep[GELU;][]{hendrycks_gaussian_2016}, and $\mathbf{E}_b$ is a learned embedding for each band. The time encoding
+\begin{equation}
+\phi(\Delta t) = \left[\sin(\omega_k \Delta t),\ \cos(\omega_k \Delta t)\right]_{k=1}^{24}, \qquad \omega_k = \frac{2\pi}{P_k},
+\label{eq:time_encoding}
+\end{equation}
+uses 24 periods $P_k$ spaced logarithmically between 0.5 and 1000\,d. This is the sinusoidal positional encoding of \citet{vaswani_attention_2017}, evaluated at the continuous observation times rather than at integer positions in the sequence, so the irregular cadence and the gaps between seasons are encoded directly. The shortest periods resolve observations taken within the same night, while the longest span several seasons, which helps to separate supernovae from long-lived variable sources such as active galactic nuclei (AGN).
+
+We prepend a summary token, $\mathbf{e}_0 = \mathbf{c} + \mathbf{W}_g\mathbf{g}$, where $\mathbf{c}$ is a learned vector and $\mathbf{W}_g$ is a linear map of the light-curve-level features. The sequence then passes through eight Transformer encoder blocks. Each block contains a multi-head self-attention layer with eight heads of 32 dimensions and a two-layer feed-forward network that expands each token from 256 to 1024 values before returning to 256, with GELU activation and a dropout rate of 0.1. Layer normalization is applied before both the attention and feed-forward layers \citep{xiong_layer_2020}, and a residual connection adds the input of each layer to its output. Padding tokens are masked in the attention, so light curves of different lengths can be processed in the same batch. A final layer normalization follows the last block.
+
+We summarize the encoded sequence with three vectors: the output of the summary token, $\mathbf{h}_0$, the mean of the epoch tokens, $\mathbf{h}_\mathrm{mean}$, and an attention-weighted average of the epoch tokens,
+\begin{equation}
+\mathbf{h}_\mathrm{att} = \sum_{j=1}^{N} \alpha_j \mathbf{h}_j, \quad \alpha_j = \frac{\exp[\mathbf{v}^{\top}\tanh(\mathbf{W}_a\mathbf{h}_j)]}{\sum_{k=1}^{N}\exp[\mathbf{v}^{\top}\tanh(\mathbf{W}_a\mathbf{h}_k)]},
+\label{eq:attention_pool}
+\end{equation}
+where $\mathbf{h}_j$ is the output of epoch token $j$, and $\mathbf{W}_a$ and $\mathbf{v}$ are learned. The attention weights allow the model to emphasize the epochs that are most informative for classification, such as those near peak, while the mean retains information from the full light curve. The three vectors are concatenated and mapped to a 256-dimensional latent representation $\mathbf{z}$ by a linear layer, a GELU activation, layer normalization, and dropout (0.1). Four output heads are attached to $\mathbf{z}$:
+\begin{enumerate}
+    \item Binary head: a linear layer that outputs a single SN Ia versus non-Ia logit. This is the classifier output used throughout this work.
+    \item Multi-class head: a linear layer and softmax over ten classes, namely the eight simulated classes of Table~\ref{tab:sim_counts} and two further spectroscopic types (M dwarf and other) that have no simulated examples and therefore receive no training signal.
+    \item Auxiliary regression head: a linear layer that predicts eight properties of each simulated object: the redshift, the absolute peak magnitude in each of the four bands, the host-galaxy extinction $A_V$, and the SALT2 stretch $x_1$ and color $c$. These are used only as training targets and are never inputs to the model.
+    \item Reconstruction head: a two-layer perceptron applied to each epoch token that predicts the normalized flux of masked epochs. It is used only in self-supervised pre-training (Section~\ref{sec:ssl}).
+\end{enumerate}
+The model has $6.8\times10^{6}$ parameters, 94\% of which are in the encoder blocks.
+
+\subsubsection{Training}\label{sec:tf_training}
+
+We train the Transformer with the multi-task objective
+\begin{equation}
+\mathcal{L} = \mathcal{L}_\mathrm{BCE} + 0.5\,\mathcal{L}_\mathrm{CE} + 0.1\,\mathcal{L}_\mathrm{aux},
+\label{eq:loss}
+\end{equation}
+where $\mathcal{L}_\mathrm{BCE}$ is the binary cross-entropy of the SN Ia head and $\mathcal{L}_\mathrm{CE}$ is the cross-entropy of the multi-class head, in which each class $c$ is weighted by $w_c \propto (N_\mathrm{train}/N_c)^{1/2}$, normalized to unit mean, with $N_c$ the number of training light curves of that class. $\mathcal{L}_\mathrm{aux}$ is the smooth-$L_1$ (Huber) loss on the auxiliary targets, each standardized to zero mean and unit variance over the training set. Targets that are not defined for an object, such as $x_1$ and $c$ for non-Ia classes, are excluded from the loss. Although only the binary head is used for classification, the multi-class and auxiliary heads require the latent representation to distinguish the individual contaminant classes and to encode physical properties such as redshift, luminosity, and color, rather than only the features that separate SNe Ia from the most common contaminant, SNe II. Our goal is a model with a physical sense of the shape and evolution of SN Ia light curves, which should generalize better than one that learns only the decision boundary of the simulated sample.
+
+The simulated training set is dominated by SNe Ia and SNe II (Table~\ref{tab:sim_counts}). To keep the rarer contaminants visible during training, we draw the light curves of each training epoch with replacement such that SNe Ia make up half of the sample and the remaining half is shared among the non-Ia classes in proportion to the square root of their counts. Light curves are grouped into batches of 256 with similar lengths to reduce the amount of padding.
+
+Because the classifier is trained on simulations and applied to real data, we augment every simulated light curve each time it is drawn. Three augmentations reproduce properties of the real DES photometry that the simulations lack, with rates measured from the real light curves (excluding the Validation and Locked Test objects). First, we flag and remove epochs at the rate at which real epochs are rejected by the DES photometry pipeline (${\approx}1\%$). Second, we inject negative outliers with $\mathrm{S/N} < -3$ at the rate found in the real data (${\approx}1.4\%$ of epochs). Third, we rescale the flux uncertainties by 1.07, the ratio of the real to the simulated sky-limited uncertainty, and add the corresponding noise to the fluxes. Two further augmentations vary the cadence and the observing window: with probability 0.5 we remove a random stretch of 0--60\,d from both the start and the end of the light curve, and we then drop each remaining epoch with probability 0.1. At least four epochs are always kept. The scale $s$ and the light-curve-level features are computed after augmentation, so the model never sees any information from the removed epochs.
+
+We optimize the model with AdamW \citep{loshchilov_decoupled_2019} with a weight decay of 0.02. The learning rate of the encoder increases linearly to $3\times10^{-4}$ over the first 3\% of training before following a cosine decay \citep{loshchilov_sgdr_2017} to 2\% of its peak value, while the latent projection and output heads use a learning rate five times higher. Gradients are clipped to unit norm, and we use bfloat16 mixed precision. Each model is trained for 30 epochs, which takes ${\approx}3.5$\,h on a single NVIDIA A100 GPU. After each epoch, we compute the ROC AUC of the binary head on the simulated validation set without augmentation, and we keep the epoch with the highest value (epochs 15--18 were selected).
+
+We train five models using five-fold cross-validation \citep{kohavi_study_1995}. The simulated training set is split into five folds, stratified by class and redshift, and each model is trained with a different random seed on four of the five folds (2{,}393{,}125 light curves). All five models use the same simulated validation set for model selection and calibration. The final classifier is the mean of the five calibrated $P(\mathrm{Ia})$ (Section~\ref{sec:evaluation}), and the multi-class probabilities are averaged in the same way.
+
+\subsubsection{Self-supervised Pre-training}\label{sec:ssl}
+
+We also explored self-supervised pre-training of the encoder through masked-epoch modeling, analogous to masked language modeling \citep{devlin_bert_2019} and masked autoencoders \citep{he_masked_2022}. In each light curve, we mask a random 30\% of the epochs, keeping at least one masked and one visible epoch. The flux features of a masked epoch are replaced by a learned mask vector, while its time and band embeddings are kept, so the model knows when and in which band an observation was taken but not what was measured. The reconstruction head then predicts the normalized flux of each masked epoch, and we minimize
+\begin{equation}
+\mathcal{L}_\mathrm{SSL} = \frac{1}{|\mathcal{M}|}\sum_{j \in \mathcal{M}} \ell_{\beta}\left(\hat{f}_j - \frac{f_j}{s}\right),
+\label{eq:ssl}
+\end{equation}
+where $\mathcal{M}$ is the set of masked epochs, $\hat{f}_j$ is the predicted normalized flux, and $\ell_\beta$ is the Huber loss with $\beta = 0.5$. A new mask is drawn every time a light curve is seen. Because pre-training needs no labels, we could include 13{,}790 real, unlabeled DES light curves (every DES light curve except the Validation and Locked Test objects) alongside the 2{,}991{,}407 simulated training light curves. We pre-trained for 12 epochs with AdamW, a peak learning rate of $5\times10^{-4}$, and the same schedule as above, removed the reconstruction head, and fine-tuned the entire network with the objective of Equation~\ref{eq:loss}.
+
+With ${\sim}3$ million labeled simulated light curves, pre-training gave no measurable benefit. The pre-trained model reached the same ROC AUC on the simulated spec-like test set as models trained from random initialization (0.9996), and its ROC AUC on the real spectroscopic sample (0.987) lies within the range spanned by randomly initialized models with different seeds (0.987--0.997). The supervised objective alone therefore appears sufficient to learn the light-curve representation at this training-set size, and the five models of our final classifier are trained from random initialization. Pre-training is likely to be more valuable when labeled examples are scarce, for instance when training directly on spectroscopically confirmed light curves.
+
+\subsection{Gaussian Process Grid Model}\label{sec:gp}
+
+As an additional reference, we include a classifier that does not read the light curve as a sequence of observations. This model, which we refer to as M10, was trained on the 1{,}983{,}213 simulated DES light curves released with \texttt{SuperNNova} \citep{moller_supernnova_2019_data}, which contain only SNe Ia, II, and Ibc. Following \citet{boone_avocado_2019}, each light curve is first modeled with a two-dimensional GP \citep{rasmussen_gaussian_2006} in time and wavelength, using a Mat\'ern-3/2 kernel and the effective wavelengths of the $griz$ filters. The GP posterior mean and standard deviation in each band are evaluated on a grid of 61 phases from $-30$ to $+90$\,d (in steps of 2\,d) around the GP peak, after normalizing by the peak flux. Two global channels, the logarithm of the peak flux and the scatter of the epochs outside the grid, complete a fixed-size image of every light curve that does not depend on its cadence. We expand this grid to 21 channels by adding colors, time derivatives, and inverse uncertainties, and pass it to three networks: a one-dimensional residual convolutional network \citep{he_deep_2016}, a Transformer that operates on patches of the grid, and a bidirectional GRU with attention pooling. Each network is trained with five-fold cross-validation and calibrated with Platt scaling on held-out simulations, and M10 averages the calibrated logits of the three networks over their five fold models.
+
+The \texttt{SuperNNova} simulations cover only a single season around peak, so we apply M10 without retraining to light curves restricted to the epochs within $-30$ to $+100$\,d of peak. We use the simulated time of peak for our simulations and the DES catalog \texttt{PEAKMJD} for real objects. Unlike the Transformer and \texttt{SuperNNova}, M10 therefore relies on an external estimate of the time of peak.
+
+\subsection{Calibration and Evaluation}\label{sec:evaluation}
+
+A classifier score is only useful for constructing an SN Ia sample if it can be interpreted as a probability. For the Transformer and both \texttt{SuperNNova} variants, we calibrate the output logit $\ell$ with Platt scaling \citep{platt_probabilistic_1999},
+\begin{equation}
+P(\mathrm{Ia}) = \frac{1}{1 + \exp\left[-(a\ell + b)\right]},
+\label{eq:platt}
+\end{equation}
+where $a$ and $b$ are fitted by maximizing the likelihood of the true labels of the simulated validation set. For the Transformer, each of the five models is calibrated separately before the probabilities are averaged.
+
+We evaluate all models on two samples. The first is the simulated spec-like test set (195{,}857 light curves), whose selection mimics that of the DES spectroscopic sample (Section~\ref{sec:Data}). The second is the real DES spectroscopic sample from the Train and Validation splits. No real label is used to fit, early-stop, select, or calibrate any model, so this sample measures how well each classifier transfers from simulations to real data. To test classification before a light curve is complete, we also truncate light curves to the epochs observed up to a given time and classify them again with the same models, which were trained on complete light curves. Each truncated light curve is renormalized using only its own epochs, so no information from later epochs enters the prediction.
+
+\begin{deluxetable}{lccc}
+\tablecaption{Model and training settings.\label{tab:hyperparams}}
+\tablehead{\colhead{Setting} & \colhead{Transformer} & \colhead{SNN GRU} & \colhead{SNN LSTM}}
+\startdata
+Input unit & epoch & night & night \\
+Maximum length & 256 & 64 & 64 \\
+Layers & 8 & 2 & 4 \\
+Hidden size & 256 & 32\tablenotemark{a} & 64\tablenotemark{a} \\
+Attention heads & 8 & \nodata & \nodata \\
+Parameters & $6.8\times10^{6}$ & $2.8\times10^{4}$ & $3.4\times10^{5}$ \\
+Training light curves & 2{,}393{,}125\tablenotemark{b} & 2{,}991{,}407 & 2{,}991{,}407 \\
+Batch size & 256 & 1024 & 1024 \\
+Peak learning rate & $3\times10^{-4}$\tablenotemark{c} & $4\times10^{-3}$ & $4\times10^{-3}$ \\
+Weight decay & 0.02 & $10^{-4}$ & $10^{-4}$ \\
+Warm-up & 3\% & 2\% & 2\% \\
+Epochs & 30 & 8 & 8 \\
+Augmentation & yes & no & random length \\
+Training time\tablenotemark{d} & 3.5\,h & 11\,min & 14\,min \\
+\enddata
+\tablecomments{All models are optimized with AdamW and a cosine learning-rate decay, with gradients clipped to unit norm. Model selection and Platt calibration use the simulated validation set (Section~\ref{sec:evaluation}).}
+\tablenotetext{a}{Per direction of the bidirectional RNN.}
+\tablenotetext{b}{Per cross-validation model. Five models are trained.}
+\tablenotetext{c}{$1.5\times10^{-3}$ for the latent projection and output heads.}
+\tablenotetext{d}{On one NVIDIA A100 GPU.}
+\end{deluxetable}
+
+% \begin{figure*}
+% \centering
+% \includegraphics[width=0.9\textwidth]{figures/lc_examples_sim.pdf}
+% \caption{Example light curves from the simulated spec-like test set: an SN Ia, SN II, SN Ibc, SLSN-I, TDE and AGN, each classified correctly by the Transformer from its complete light curve. Upper panels: $griz$ flux (FLUXCAL, zero point 27.5) against observer-frame days from the simulated peak. Lower panels: probabilities recomputed after each observing night using only the epochs observed so far: Transformer $P(\mathrm{Ia})$ (solid), \texttt{SuperNNova} GRU $P(\mathrm{Ia})$ (dash-dotted; retrained on our simulations) and, for non-Ia objects, the Transformer probability of the true class (dotted). The vertical dashed line marks the peak (for the AGN, the brightest epoch).}
+% \label{fig:lc_sim}
+% \end{figure*}
+
+% \begin{figure*}
+% \centering
+% \includegraphics[width=0.9\textwidth]{figures/lc_examples_real.pdf}
+% \caption{As Figure~\ref{fig:lc_sim}, for real spectroscopically classified DES objects from the Train and Validation splits. Panel titles give the DES SNID, spectroscopic type and redshift. The peak is the DES catalogue PEAKMJD (for the AGN, the brightest epoch). The bottom-right object, DES 1277971, is a spectroscopic SN Ia to which the Transformer, both retrained \texttt{SuperNNova} models and the DES-SN5YR \texttt{PROB\_SNN} all assign $P(\mathrm{Ia}) < 0.001$.}
+% \label{fig:lc_real}
+% \end{figure*}
+
